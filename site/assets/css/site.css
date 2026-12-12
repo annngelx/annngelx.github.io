@@ -229,8 +229,8 @@ h1,h2,h3 { text-wrap:balance; }
   .nav { position:relative; inset:auto; padding:1.2rem 5vw 0; font-size:.96rem; }
   .nav nav { position:static; transform:none; gap:clamp(1rem,3vw,2rem); margin-left:auto; margin-right:clamp(1rem,4vw,2rem); }
   .greeting { order:1; margin:0; text-align:center; max-width:none; padding:clamp(2rem,6svh,4.5rem) 5vw 0; }
-  .greeting h1 { font-size:clamp(4.3rem,15vw,7.2rem); }
-  .lead { font-size:clamp(1.05rem,3.4vw,1.32rem); max-width:22em; margin:1.22rem auto 1.55rem; line-height:1.46; }
+  .greeting h1 { font-size:clamp(3rem,14.4vw,7.2rem); }
+  .lead { font-size:clamp(1.02rem,3vw,1.32rem); max-width:22em; margin:1.22rem auto 1.55rem; line-height:1.46; }
   .actions { justify-content:center; gap:1rem; font-size:1rem; }
   .actions a { padding:.95em 1.36em; }
   .port { position:relative; inset:auto; transform:none; width:min(94vw,42rem); max-width:none; margin:-.32rem auto 0; order:2 }
@@ -243,24 +243,26 @@ h1,h2,h3 { text-wrap:balance; }
   .section,.foot { max-width:35rem }
 }
 @media(max-width:35rem) {
-  .nav { font-size:.91rem; padding:.94rem 5vw 0 }
+  .nav { font-size:.86rem; padding:.94rem 5vw 0 }
   .nav .brand { font-size:1.27rem; gap:.35rem }
   .brand svg { width:2.6rem }
   .nav nav { gap:5vw; margin-right:3vw }
   .utilities { margin-right:-.55rem }
   .nav .social,.nav .garden-nav { display:none }
   .greeting { padding:clamp(1.5rem,5svh,3.7rem) 1rem 0; }
-  .greeting h1 { font-size:18.4vw; }
-  .lead { margin:.94rem auto 1.6rem; font-size:clamp(1rem,4.1vw,1.22rem); line-height:1.5; }
-  .actions { font-size:clamp(.82rem,3.42vw,1rem); column-gap:2.75vw }
-  .actions a { padding-inline:1.12em; min-height:3.45em; gap:.52em }
+  .lead { margin:.94rem auto 1.5rem; font-size:clamp(.875rem,3.75vw,1.02rem); line-height:1.5; }
+  .actions { font-size:clamp(.8rem,3.3vw,.9rem); column-gap:2.75vw }
+  .actions a { padding-inline:1.12em; min-height:max(44px,3.45em); gap:.52em }
   .actions .icon { width:1.28em; height:1.28em }
   .port { width:103vw; margin-left:-1.5vw; margin-top:.25rem }
-  .pet span { font-size:1.28rem; }
+  .pet span { font-size:1.16rem; }
   .section { padding:3.3rem 0 }
+  .section h2 { font-size:clamp(2.15rem,9.7vw,2.75rem) }
   .entry.illustrated { gap:1.55rem }
+  .entry h3 { font-size:clamp(1.55rem,6.8vw,1.95rem) }
+  .bio p { font-size:1.04rem }
   .caption { font-size:.77rem }
-  .abstract { font-size:1.08rem; margin:1rem 0 .7rem }
+  .abstract { font-size:1rem; margin:1rem 0 .7rem }
   .cover { border-radius:.9rem }
   .foot { padding:1.1rem 0; font-size:.88rem }
 }
@@ -275,7 +277,6 @@ h1,h2,h3 { text-wrap:balance; }
   .actions { font-size:.79rem; column-gap:2vw }
   .actions a { min-height:44px; padding-inline:.98em }
   .actions .icon { display:none }
-  .lead { font-size:.97rem }
   .views button { padding-inline:1rem }
 }
 /* Missing pages, including mistyped links several directories deep. */
@@ -525,10 +526,16 @@ html:lang(zh) .prose :is(h2,h3) { font-family:var(--display); font-weight:650 }
   .bar .brand { font-size:1.52rem }
   .bar .brand svg { width:2.3rem }
   .masthead { width:calc(100% - 2.5rem) }
-  .masthead h1 { font-size:clamp(2.45rem,8.8vw,3.3rem); line-height:1.04 }
+  .masthead h1 { font-size:clamp(1.9rem,8.25vw,3.3rem); line-height:1.07 }
   .frontispiece { aspect-ratio:1.75; border-radius:.8rem }
   .meta { column-gap:.85rem; font-size:.87rem; margin-top:1.25rem; }
   .has-rail .foot { padding-bottom:2rem; font-size:.82rem; gap:.25rem }
+}
+@media (max-width:35rem) {
+  .masthead .dek,html:lang(zh) .masthead .dek { font-size:1rem }
+  .prose { font-size:1rem }
+  .prose h2 { font-size:1.55rem }
+  .prose h3 { font-size:1.22rem }
 }
 @media (max-width:33rem) {
   .bar .brand { font-size:clamp(1.05rem,4.8vw,1.35rem); gap:.35rem }
