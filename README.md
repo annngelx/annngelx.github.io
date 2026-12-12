@@ -74,7 +74,7 @@ Edit the following in `source/build.py` and run `python3 source/build.py` after 
 - `LINKS` holds public profile names and URLs. Empty addresses are omitted.
 - `ARTICLES` accepts an optional `cover` path relative to `site/`. Use `intro` in the language entry for a short homepage summary. It defaults to `dek`, which also appears on the article page.
 
-The site uses a visitor’s clock for daylight from 06:00 to 18:00. The sun or moon button remembers a preference for subsequent visits. Test either version with `?time=day` and `?time=night`.
+The site opens in dark mode by default. The sun or moon button remembers a visitor’s choice across pages and visits. Preview either theme with `?time=day` or `?time=night` without changing the saved preference.
 
 ## Essays in English and Chinese
 

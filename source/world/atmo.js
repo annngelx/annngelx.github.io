@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /**
- * Two moods for the same garden. The page picks one from the visitor's clock (or ?time=day|night).
+ * Two moods for the same garden. The page defaults to night and remembers the visitor's choice.
  * Everything that depends on the light reads from here, so a mood is a single table of numbers.
  */
 export const MOODS = {
@@ -43,7 +43,7 @@ export const MOODS = {
 
 /** Direction to the main light of the active mood (sun or moon). */
 export const SUN = new THREE.Vector3(0, 1, 0);
-export let MOOD = MOODS.day;
+export let MOOD = MOODS.night;
 
 const f = (n) => Number(n).toFixed(5);
 const v3 = (a) => `vec3(${f(a[0])}, ${f(a[1])}, ${f(a[2])})`;
@@ -52,7 +52,7 @@ const mix3 = (key) => `mix(${v3(MOODS.day[key])}, ${v3(MOODS.night[key])}, uNigh
 
 /** Choose the initial mood; all shaders retain the same program during a change. */
 export function setMood(name) {
-  const M = MOOD = MOODS[name] || MOODS.day;
+  const M = MOOD = name === 'day' ? MOODS.day : MOODS.night;
   SUN.set(...M.light).normalize();
   return M;
 }

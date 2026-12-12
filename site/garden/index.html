@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-world-mood="night">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,18 +17,17 @@
 <script>
 (() => {
   const root = document.documentElement, q = new URLSearchParams(location.search);
-  const hour = new Date().getHours();
   let chosen;
   try { chosen = localStorage.getItem("world-mood"); } catch {}
-  root.dataset.worldMood = [q.get("time"), chosen].find(m => m === "night" || m === "day")
-    || (hour >= 6 && hour < 18 ? "day" : "night");
+  const mood = [q.get("time"), chosen].find(m => m === "night" || m === "day");
+  if (mood) root.dataset.worldMood = mood;
 })();
 </script>
 <script>
 const args = new URLSearchParams(location.search);
 if (args.has("still") || args.has("manual") ||
     !(navigator.connection?.saveData || matchMedia("(prefers-reduced-motion: reduce)").matches)) {
-  for (const [rel, href] of [["modulepreload", "../assets/js/world.js?v=f579490548"], ["preload", "../assets/img/world-marble.webp?v=8a7a899afa"]]) {
+  for (const [rel, href] of [["modulepreload", "../assets/js/world.js?v=79c5e40e35"], ["preload", "../assets/img/world-marble.webp?v=8a7a899afa"]]) {
     const link = document.createElement("link");
     link.rel = rel;
     link.href = href;
@@ -46,7 +45,7 @@ if (!args.has("still") && !args.has("view") && (!args.has("manual") || args.has(
 <body class="garden">
 <main aria-label="The garden">
   <span class="sr-only">A ginger and white kitten in a gold scarf watches a robot engrave constellations onto a globe in a marble water garden.</span>
-  <canvas id="world" data-module="../assets/js/world.js?v=f579490548" data-marble="../assets/img/world-marble.webp?v=8a7a899afa" aria-hidden="true"></canvas>
+  <canvas id="world" data-module="../assets/js/world.js?v=79c5e40e35" data-marble="../assets/img/world-marble.webp?v=8a7a899afa" aria-hidden="true"></canvas>
   <header class="garden-bar">
     <a class="leave" href="../"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.65" fill="none"><path d="M21 12H4m7-7-7 7 7 7"/></svg> <span>Back to Angel Xu</span></a>
     <button class="mood" type="button" hidden aria-label="Switch to night mode"><svg class="icon moon" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.65" fill="none"><path d="M20.7 14.8a9 9 0 0 1-11.5-11.5A9 9 0 1 0 20.7 14.8Z"/><path d="M17.2 2.1c.4 3.6.8 4 4.2 4.4-3.4.5-3.8.9-4.2 4.4-.4-3.5-.8-3.9-4.2-4.4 3.4-.4 3.8-.8 4.2-4.4Z" fill="currentColor" stroke="none"/></svg><svg class="icon sun" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.65" fill="none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>

@@ -111,7 +111,7 @@ def head(title, desc, prefix, lang="en", kind="website", path="", alternates=Non
         href = f"{SITE_URL}/{other_path}" if SITE_URL else prefix + other_path
         more.append(f'<link rel="alternate" hreflang="{LANGS[other]["tag"]}" href="{href}">')
     return f"""<!doctype html>
-<html lang="{L['tag']}">
+<html lang="{L['tag']}" data-world-mood="night">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -126,11 +126,10 @@ def head(title, desc, prefix, lang="en", kind="website", path="", alternates=Non
 <script>
 (() => {{
   const root = document.documentElement, q = new URLSearchParams(location.search);
-  const hour = new Date().getHours();
   let chosen;
   try {{ chosen = localStorage.getItem("world-mood"); }} catch {{}}
-  root.dataset.worldMood = [q.get("time"), chosen].find(m => m === "night" || m === "day")
-    || (hour >= 6 && hour < 18 ? "day" : "night");
+  const mood = [q.get("time"), chosen].find(m => m === "night" || m === "day");
+  if (mood) root.dataset.worldMood = mood;
 }})();
 </script>
 {early}

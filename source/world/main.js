@@ -26,7 +26,7 @@ const validView = name => name === 'garden' || name === 'cat' || name === 'globe
 
 /**
  * Start the landing scene on `canvas`.
- * opts: { reducedMotion, startTime, intro (seconds, 0 = none), quality, manual, time ('day' | 'night'; default: the visitor's clock),
+ * opts: { reducedMotion, startTime, intro (seconds, 0 = none), quality, manual, time ('day' | 'night'; default: 'night'),
  *         band (function returning [top, bottom]: the part of the canvas height left clear between the page's navigation and its text),
  *         marble (the page's versioned address for world-marble.webp) }
  * Fires on the canvas: world:loaded (detail: 'day' | 'night'), world:state ('intro' | 'ready'), world:fail.
@@ -70,9 +70,7 @@ function build(canvas, renderer, opts, emit, api, life) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
-  // daylight for daytime visitors, moonlight after dark
-  const hour = new Date().getHours();
-  const M = { ...setMood(opts.time === 'day' || opts.time === 'night' ? opts.time : (hour >= 6 && hour < 18 ? 'day' : 'night')) };
+  const M = { ...setMood(opts.time) };
   api.mood = M.name;
   renderer.toneMappingExposure = M.exposure;
   patchFog();
