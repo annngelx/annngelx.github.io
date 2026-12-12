@@ -4,25 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found | Angel Xu</title>
+<meta name="description" content="Page not found.">
+<meta property="og:title" content="Page not found | Angel Xu">
+<meta property="og:description" content="Page not found.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:locale" content="en_US">
 <meta name="robots" content="noindex">
-<style>
-html { height: 100%; }
-body { margin: 0; min-height: 100%; display: grid; place-content: center; gap: 1.25rem; padding: 2rem; background: #f6f4ef; color: #1c1b20; font-family: "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif; }
-h1 { margin: 0; font-size: clamp(5rem, 22vw, 14rem); line-height: 0.85; font-weight: 900; letter-spacing: -0.03em; }
-p { margin: 0; max-width: 28rem; font-size: 1.2rem; line-height: 1.5; }
-a { color: #8a651a; }
-</style>
-</head>
-<body>
-<h1>404</h1>
-<p>This page doesn't exist. Go back to the <a id="home" href="/">home page</a>.</p>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script>
-// A GitHub Pages project site lives under /<repository>/, so check for that before pointing at "/".
-(function () {
-  var first = location.pathname.split("/")[1];
-  if (!first) return;
-  fetch("/" + first + "/favicon.svg", { method: "HEAD" }).then(function (r) { if (r.ok) document.getElementById("home").href = "/" + first + "/"; }).catch(function () {});
+(() => {
+  const root = document.documentElement, q = new URLSearchParams(location.search);
+  const hour = new Date().getHours();
+  let chosen;
+  try { chosen = localStorage.getItem("world-mood"); } catch {}
+  root.dataset.worldMood = [q.get("time"), chosen].find(m => m === "night" || m === "day")
+    || (hour >= 6 && hour < 18 ? "day" : "night");
 })();
 </script>
+
+<script defer src="/assets/js/sky.js?v=be3295925a"></script>
+<link rel="preload" href="/assets/fonts/archivo-latin-standard-normal.woff2?v=e3a28eade2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=b47e2d8b4c">
+</head>
+<body>
+<div class="sky missing">
+  <div class="painting" aria-hidden="true"></div>
+  <header class="nav"><a class="brand" href="/" aria-label="Angel Xu home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 54" fill="none" aria-hidden="true">
+<path d="M10 29Q7 6 12 5q3-1 14 7 6-2 13-.5Q49 3 52 5q3 1 1 21C60 50 9 55 10 29Z" fill="#fff8e9" stroke="#162447" stroke-width="2"/>
+<path d="M11 25Q10 7 13 6q2 0 12 7l7-.7Q28 22 22 25zm41-3q2-15-1-16l-12 7-5-.8q5 12 10 13Z" fill="#ffb46b"/>
+<g fill="#162447"><ellipse cx="22" cy="27" rx="2.55" ry="3.3"/><ellipse cx="42" cy="27" rx="2.55" ry="3.3"/></g>
+<path d="M28 31q2.1 3.4 4 0 2.1 3.4 4 0" stroke="#67383d" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M15 28C-19 46 31 48 58 23" stroke="#759aff" stroke-width="3.1" stroke-linecap="round"/>
+<path d="M56 13q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9" fill="#ffcb58"/></svg><span>Angel Xu</span></a><button class="mood" type="button" hidden aria-label="Switch to night mode"><svg class="icon moon" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.65" fill="none"><path d="M20.7 14.8a9 9 0 0 1-11.5-11.5A9 9 0 1 0 20.7 14.8Z"/><path d="M17.2 2.1c.4 3.6.8 4 4.2 4.4-3.4.5-3.8.9-4.2 4.4-.4-3.5-.8-3.9-4.2-4.4 3.4-.4 3.8-.8 4.2-4.4Z" fill="currentColor" stroke="none"/></svg><svg class="icon sun" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.65" fill="none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button></header>
+  <main class="lost">
+    <div>
+      <h1><span>404</span> Page not found</h1>
+      <div class="actions">
+        <a class="button" href="/"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.65" fill="none"><path d="M21 12H4m7-7-7 7 7 7"/></svg> Back home</a>
+        <a class="enter" href="/garden/"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.65" fill="none"><circle cx="12" cy="12" r="8"/><path d="M4 12C-2 17-1 21 13 14S23 4 19.5 6"/><path d="m20 1 .8 2.2L23 4l-2.2.8L20 7l-.8-2.2L17 4l2.2-.8Z" fill="currentColor" stroke="none"/></svg> Enter the garden</a>
+      </div>
+    </div>
+    <img src="/assets/img/files.webp?v=856683fbb3" width="1100" height="880" alt="A startled kitten searches through stacks of folders.">
+  </main>
+</div>
 </body>
 </html>

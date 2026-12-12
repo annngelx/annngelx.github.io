@@ -1,24 +1,30 @@
-# angelxu site
+# Angel Xu
 
-A static personal site with a real-time Three.js garden and bilingual essays.
+A static personal site with two interactive Three.js scenes and bilingual essays.
 
 ```
 site/      <- the published site
-  index.html                         home page with the 3D landing scene
+  index.html                         illustrated homepage, writing and bio
+  garden/                            interactive 3D garden
   writing/agentic-robotics/          the essay in English
   zh/writing/agentic-robotics/       the same essay in Chinese
   assets/css/site.css                all styles
-  assets/js/world.js                 the landing scene (three.js bundled in, MIT licence alongside)
-  assets/fonts/                      self-hosted Archivo + Source Serif 4 (SIL Open Font License)
-  assets/img/                        figures and screenshots (WebP)
+  assets/js/cover.js                 homepage interaction and stills for reduced motion
+  assets/js/flight.js                bundled Three.js homepage scene
+  assets/js/world.js                 bundled Three.js garden and MIT licence
+  assets/js/sky.js                   shared day and night controls
+  assets/js/garden.js                camera controls and fallback views
+  assets/fonts/                      Space Grotesk, Archivo, Source Serif 4 and Caveat, with OFL licences
+  assets/img/                        cover art, figures and garden stills (WebP)
   favicon.svg, 404.html, .nojekyll
 source/    <- what the site is generated from
   content/                           the essays in Markdown (<slug>.md and <slug>.zh.md)
   build.py                           settings + Markdown -> HTML pages
+  identity.py                        cat mark, favicon and icons
   requirements.txt                   the one Python library the build needs
-  world/                             source of the 3D scene (plain JavaScript modules)
-  package.json                       bundles world/ into site/assets/js/world.js
-.github/workflows/pages.yml          rebuilds the pages and 3D scene, then publishes to GitHub Pages on every push
+  world/                             source of both 3D scenes (plain JavaScript modules)
+  package.json                       bundles world/ into site/assets/js/world.js and flight.js
+.github/workflows/pages.yml          rebuilds the pages and 3D scene, then publishes to GitHub Pages on every push to main
 ```
 
 ## Preview it on your laptop
@@ -53,15 +59,22 @@ Vercel runs `source/vercel-build.sh` (see `vercel.json`): it builds the 3D modul
 
 **GitHub Pages** still deploys the same build from `.github/workflows/pages.yml` and keeps `angelxu.ai` as its custom domain, which makes `annngelx.github.io` redirect to angelxu.ai. To return to GitHub Pages, point the apex back to `185.199.108.153`, `.109`, `.110` and `.111` (plus AAAA `2606:50c0:8000::153` to `8003::153`) and `www` to `annngelx.github.io`.
 
-## About text, topics and profile links
+## Homepage
 
-All of these are at the top of `source/build.py`:
+The homepage opens in orbit above Earth. The kitten follows the pointer. Activate “Say hi!” with a tap, a click or the keyboard to cycle through a high five, a yawn, a cuddle with the duckling, a yellow daisy, a sun hat, a headset, peekaboo and a wink with a floating heart. Moving the pointer back and forth across the forehead gives the kitten a scratch. The About illustration links to the same kitten in the water garden.
 
-- `ABOUT` is the paragraph in the About section, and `LEDE` is the line under your name on the landing scene. Both describe what the site covers.
-- `TOPICS` lists what an essay can be filed under (robotics and physical AI, technology trends, the world at large). Give each essay in `ARTICLES` a `topic`; its label appears beside the date on the home page. Add a line to `TOPICS` to open a new one.
-- `LINKS` holds your profiles as a label and an address, for example `("@angel_flowstate on X", "https://x.com/angel_flowstate")`. They appear in the About section and in the footer of every page. A link shows up once its address is filled in, so add your LinkedIn address when you have it.
+The homepage uses a separate Three.js bundle that loads near the viewport and pauses offscreen. The nine transparent WebP files at `site/assets/img/flight-*.webp` are renders of the same rig. Visitors with reduced motion, data saver or no WebGL can still tap through the poses. The two sky backgrounds, the robot hand, the coffee and sleeping kittens and the illustration for the 404 page were created using OpenAI ImageGen.
 
-Run `python3 source/build.py` afterwards (needs `pip install markdown`).
+To refresh the pose images after editing the model, render the cover canvas in a transparent 860 × 860 square at 1.28× scale with night lighting. With reduced motion enabled, call the bundled `launch(canvas)` directly on a clean cover with no action set, then dispatch `new CustomEvent("pet", {detail: i})` on its `.port` container for each subsequent pose with i from 1 through 8. Export the nine images in order from 0 through 8 and refresh page hashes with the Python build.
+
+Edit the following in `source/build.py` and run `python3 source/build.py` after installing the dependency in `source/requirements.txt`.
+
+- `LEDE` and `ABOUT` hold the introduction and biography in HTML.
+- `TOPICS` holds the English and Chinese category names. Each entry in `ARTICLES` can use one as its `topic`.
+- `LINKS` holds public profile names and URLs. Empty addresses are omitted.
+- `ARTICLES` accepts an optional `cover` path relative to `site/`. Use `intro` in the language entry for a short homepage summary. It defaults to `dek`, which also appears on the article page.
+
+The site uses a visitor’s clock for daylight from 06:00 to 18:00. The sun or moon button remembers a preference for subsequent visits. Test either version with `?time=day` and `?time=night`.
 
 ## Essays in English and Chinese
 
@@ -75,10 +88,10 @@ Run `python3 source/build.py` afterwards (needs `pip install markdown`).
 
 How the Markdown is laid out for reading:
 
-- The title is set at about three times the body size and shares the left edge of the text. The sizes are in the "article header" and "prose grid" parts of `site.css`.
+- Titles and summaries share the reading column. The illustrated cover extends beyond it on wider screens.
 - A bold line on its own (`**Key evidence**`) becomes a small heading for the list or passage under it. A bold sentence that ends in a full stop stays ordinary bold text.
 - On phones each table row becomes a card, with every value under the name of its column, and the four-approaches diagram scrolls sideways at a readable size.
-- The floating "Contents" button on small screens hides while the reader scrolls down and returns when they scroll up.
+- On small screens the sticky header holds the contents, reading progress, language and theme controls.
 
 ## The article sidebar
 
@@ -90,15 +103,11 @@ Every essay page gets a sidebar: your name and avatar, the essay title, the lang
 - Without JavaScript the tree still works as plain links; with "reduce motion" on, nothing slides or smooth-scrolls.
 - On phones the drawer keeps keyboard focus inside it and pauses background scrolling. Escape, the close button, or the backdrop returns focus to Contents; choosing a section moves focus to that heading.
 
-Where to change it: the markup, the avatar drawing (`CAT_AVATAR`, swap in an `<img>` of your own if you prefer), the wording in both languages (`STR`) and the behaviour are in `source/build.py` (`rail()` and `RAIL_SCRIPT`); the look is the "article sidebar" part of `site/assets/css/site.css`.
+The text, sidebar and language switch live in `source/build.py`. The cat is in `source/identity.py` and the styling is in `site/assets/css/site.css`.
 
-## The landing scene
+## The garden
 
-The home page opens on a real-time 3D scene drawn with three.js: a water garden inside a white marble rotunda with a glass dome. In the middle of the pool a white-and-gold machine arm engraves constellations onto a marble celestial globe. A cat in a gold scarf watches from a stepping stone. There are no people in it.
-
-It has two moods, and the visitor's own clock picks one: daylight from 06:00 to 18:00, a moonlit garden otherwise. The title, veil and fallback background change with the mood (ink on marble by day, white on deep blue at night). To see either at any hour, add `?time=day` or `?time=night` to the address.
-
-What moves, and how:
+Visit `/garden/` for the real-time scene. A white and gold robotic arm engraves constellations onto a globe in a marble rotunda. The cat watches from a stepping stone. Visitors can change the camera without restarting the scene. Links ending in `?view=cat` or `?view=globe` open the corresponding close-up. Escape returns home.
 
 - **The arm and the globe.** The arm glides in, presses a star into the marble, drags a gold line to the next one, lifts away, and the globe turns the finished constellation toward the room. Joint targets follow minimum-jerk curves and then pass through springs, so the arm overshoots slightly and settles. Fresh marks glow, then cool to gold inlay.
 - **Armillary spheres.** A large one hangs under the dome and smaller ones stand on the dais and the walkway; every ring keeps its own slow time. The hanging one flares and spins up when the fighters pass.
@@ -107,17 +116,15 @@ What moves, and how:
 - **Beyond the garden.** Commuters, slow cargo carriers, water skiffs and maintenance craft cross at several depths outside the dome, with closer routes visible through the central arches.
 - **Workbench and landscape.** A crescent marble desk holds a constellation chart, brass drafting tools and a shaded lamp. The distant woodland has branching trunks and porous leaf sprays; the falls split into turbulent streams, foam and drifting mist.
 - **Water and plants.** The pool is a true mirror with slow ripples. Hanging vines and wisteria sway in a shared wind field; petals drift down and float; lily pads and lotus sit on the water. By day there are butterflies and a far flock of birds; at night fireflies, lit lanterns, and white roses and lotus that glow.
-- **Camera.** The visit starts under the dome and comes down to the water. Your name, introduction, and writing links are available immediately over a scene preview while WebGL loads. Returning visitors in the same tab get a shorter opening; Esc ends it at once.
+- **Camera.** The view descends from the dome on first entry. Select Garden, Cat or Globe to ease into a new angle. The scene keeps running while daylight changes.
 
-It adapts to the device: three quality tiers, and it lowers resolution, then the sharpness of the pool's reflection, if the frame rate drops. The mobile tier also smooths thin edges with FXAA. The writing scroll link is centered at the bottom. With "reduce motion" switched on in the operating system it shows one still frame. Without WebGL 2 the page keeps a scene preview behind the same title and links.
+Three quality tiers adapt to hardware and rendering speed. With reduced motion, data saver or no WebGL 2, the same controls select stills from the scene. The explicit `?still=9` and `?manual` capture modes still request WebGL. Portrait framing leaves room above and below for the controls.
 
-On a portrait screen the scene frames itself around the text. The page tells the scene where the clear band between the navigation and the name begins and ends, and the camera aims and zooms so the hanging sphere, arm, globe and cat sit inside that band, leaving the name, lede and button over open water (`fitTall` in `source/world/main.js`; the `band` function in the home page script in `source/build.py`). The phone text sizes and the veil behind the text are in the two `max-width: 40rem` blocks for `.world` in `site.css`. Desktop framing is unchanged.
+The posters in `site/assets/img/world-*.webp` cover both moods, portrait and landscape, the opening shot and each camera position. After a camera change, recapture matching frames by opening `/garden/?still=9&q=high&time=day` and its night counterpart. For the stills in this edition the controls were hidden, with the desktop viewport set to 1664 × 1000 and the phone viewport to 430 × 858 at 2× pixel density.
 
-Loading previews in `site/assets/img/world-*.webp` match day/night, desktop/portrait, and opening/settled camera poses. The two settled phone previews (`world-day-mobile.webp`, `world-night-mobile.webp`) are 390 by 700 captures at 2x of `?still=9&time=day` and `?still=9&time=night`, taken with the page text hidden; recapture them if the portrait framing or the phone text sizes change. The page selects the matching preview before its first paint and reveals the canvas only after a complete render. The navigation stays transparent throughout; there are no opaque intro bars or fade from a solid color.
+The garden page preloads the 3D module and `world-marble.webp`. The 1024px texture caches the procedural marble. If it fails to load the scene generates the texture locally. When changing `marbleTexture()` in `util.js`, regenerate the baked image from the canvas and encode it as lossless WebP.
 
-The home page preloads the 3D module and `world-marble.webp`. This lossless 1024px texture contains the procedural marble's exact pixels, avoiding the expensive bake during normal startup and allowing the browser to cache it. If it cannot load, the scene generates the same texture locally. When changing `marbleTexture()` in `util.js`, regenerate the baked asset from its canvas and encode it as lossless WebP as well.
-
-The close-up details include machined joint fasteners, bevelled armillary rings with calibration marks, veined marble, and a stitched scarf with a small star clasp. Spring integration uses small substeps to keep weight and overshoot consistent across frame rates. Fighter choreography, camera shake, wind impulses, water ripples and character reactions keep their original strength.
+The close-up details include machined joint fasteners, bevelled armillary rings with calibration marks, veined marble and a scarf with a small star clasp. Spring integration uses small substeps to keep weight and overshoot consistent across frame rates. Fighter choreography, camera shake, wind impulses, water ripples and character reactions keep their original strength.
 
 Handy while tuning: add `?q=low`, `?q=mid` or `?q=high` to force a tier, or `?still=12` to freeze the scene 12 seconds in. These combine, for example `?time=night&still=12`.
 
@@ -136,7 +143,10 @@ The scene's source is in `source/world/`:
 | `instruments.js` | the arm, the globe and its engraving, the armillary spheres |
 | `flora.js`, `life.js` | vines, lily pads, lotus, roses; dust, petals, birds, butterflies, fireflies |
 | `water.js` | the mirror pool |
-| `cat.js` | the cat, its scarf cloth, tail and the small companion drone |
+| `kitten.js`, `eyes.js`, `fur.js` | water garden kitten geometry, coat, face and expressions |
+| `cover/kitten.js`, `cover/fur.js` | original homepage kitten and coat |
+| `flight.js`, `duck.js` | homepage scene, duckling, lighting and eight reactions |
+| `cat.js` | garden cat movement, scarf cloth, tail and the small companion drone |
 | `ships.js` | capital ship, shuttles, fighters and their flight paths |
 | `exterior.js` | commuter, freight, water-skiff and maintenance traffic |
 | `kit.js`, `util.js` | materials (marble, gold, glass), shape helpers, procedural textures, springs |
@@ -152,4 +162,4 @@ npm install
 npm run build:world
 ```
 
-To change when night begins, edit the two hours in the home page script in `build.py` (function `build_home`); the same function holds the title, the short text under it and the button, which are ordinary HTML styled in the "3D world hero" part of `site.css`. Colours follow the site: marble `#f6f4ef`, ink `#1c1b20`, gold `#c79f43`.
+Run `python3 source/build.py` from the repository root after changing the bundle, styles or artwork. This refreshes all content hashes and generated HTML.

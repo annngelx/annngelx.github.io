@@ -22,6 +22,7 @@ const TIERS = {
   mid: { vines: 0.8, shadow: 2048, msaa: 4, dpr: 1.25, rays: 22, mirror: 0.5 },
   low: { vines: 0.55, shadow: 1024, msaa: 0, dpr: 1.5, rays: 14, mirror: 0.35, low: true },
 };
+const validView = name => name === 'garden' || name === 'cat' || name === 'globe';
 
 /**
  * Start the landing scene on `canvas`.
@@ -29,7 +30,7 @@ const TIERS = {
  *         band (function returning [top, bottom]: the part of the canvas height left clear between the page's navigation and its text),
  *         marble (the page's versioned address for world-marble.webp) }
  * Fires on the canvas: world:loaded (detail: 'day' | 'night'), world:state ('intro' | 'ready'), world:fail.
- * Returns { skip(), setPaused(value), setMood(name), reframe(), dispose(), paused } or null when WebGL 2 is unavailable.
+ * Returns { skip(), setPaused(value), setMood(name), setView('garden' | 'cat' | 'globe'), reframe(), dispose(), paused } or null when WebGL 2 is unavailable.
  */
 export function startWorld(canvas, opts = {}) {
   let renderer;
@@ -45,6 +46,9 @@ export function startWorld(canvas, opts = {}) {
     life.cleanups.length = 0;
     renderer.dispose(); renderer.forceContextLoss();
   } };
+  // A control may be used while the marble texture is still loading.
+  api.view = 'garden';
+  api.setView = name => { if (!life.disposed && validView(name)) api.view = name; };
   const run = async () => {
     if (life.disposed) return;
     try {
@@ -158,6 +162,11 @@ function build(canvas, renderer, opts, emit, api, life) {
   const wide = { pos: v(L.CAM.x, L.CAM.y, L.CAM.z), tgt: v(0.1, 2.75, 0), fov: 42 };
   const tall = { pos: v(1.25, 1.7, 17.0), tgt: v(1.0, 3.5, 0), fov: 64 };
   const rest = { pos: v(), tgt: v(), fov: 42, introFov: 50 };
+  // Across the pool, looking back at the cat; then just above the stylus, looking across the working face.
+  const cat = { pos: v(L.CAT.x + 1.18, 2.4, L.CAT.z - 2.7), tgt: v(L.CAT.x - 0.22, 1.4, L.CAT.z), fov: 39, parallax: 0.085 };
+  const globe = { pos: v(-1.3, 3.85, 6.98), tgt: v(0.18, 3.51, -0.14), fov: 42, parallax: 0.17 };
+  const travelTime = 1.35;
+  const travel = { pos: v(), rotation: new THREE.Quaternion(), fov: 42, elapsed: travelTime, arc: 0 };
   // On a portrait screen the page's name and lede sit over the lower part of the frame. opts.band() reports the
   // clear band between the navigation and that text, as fractions of the canvas height. Aim and zoom the portrait
   // view so the hanging sphere's top and the waterline of the cat's stone land on the band's two edges: the arm,
@@ -183,6 +192,12 @@ function build(canvas, renderer, opts, emit, api, life) {
     const k = smooth(1.2, 0.72, aspect), wideFov = aspect > 2.2 ? 36 : wide.fov; if (k > 0) fitTall();
     rest.pos.lerpVectors(wide.pos, tall.pos, k); rest.tgt.lerpVectors(wide.tgt, tall.tgt, k); rest.fov = lerp(wideFov, tall.fov, k);
     rest.introFov = lerp(wideFov, 64, k) + 8;                // the opening view under the dome does not depend on the text, so its loading previews stay valid
+    // Maintain a minimum horizontal field for the scarf and companion, or the globe's outer ring.
+    // On narrow screens follow the engraving tip rather than centring the entire arm.
+    const lens = 2 * Math.atan(0.285 / aspect) * 180 / Math.PI;
+    cat.fov = Math.max(39, lens);
+    globe.fov = Math.max(42, lens);
+    globe.tgt.x = lerp(0.18, L.GLOBE.x - 0.2, smooth(1.55, 0.72, aspect));
   };
   const INTRO = frozen ? 0 : (opts.intro ?? 7.5);
   const from = { pos: v(0.4, 16.2, 8.5), tgt: v(-1.5, 17.5, -14) };          // the visit starts under the dome and comes down to the water
@@ -191,15 +206,29 @@ function build(canvas, renderer, opts, emit, api, life) {
   let introT = 0, state = 'intro';
   const setState = (s) => { if (state !== s || api.state !== s) { state = s; api.state = s; emit('world:state', s); } };
   function placeCamera(t, dt) {
-    const k = INTRO > 0 ? clamp(introT / INTRO) : 1, e = easeIO(k), et = easeIO(clamp(k * 1.1));
-    pos.lerpVectors(from.pos, rest.pos, e); tgt.lerpVectors(from.tgt, rest.tgt, et);
-    pos.x += Math.sin(e * Math.PI) * 1.6;                                     // a slight arc on the way down
-    camera.fov = lerp(rest.introFov, rest.fov, e);
-    const px = mx.step(mouse.x, dt), py = my.step(mouse.y, dt), s = scr.step(clamp((window.scrollY || 0) / Math.max(1, innerHeight)), dt);
+    const close = api.view === 'cat' ? cat : api.view === 'globe' ? globe : null;
+    if (close) {
+      pos.copy(close.pos); tgt.copy(close.tgt); camera.fov = close.fov;
+    } else {
+      const k = INTRO > 0 ? clamp(introT / INTRO) : 1, e = easeIO(k), et = easeIO(clamp(k * 1.1));
+      pos.lerpVectors(from.pos, rest.pos, e); tgt.lerpVectors(from.tgt, rest.tgt, et);
+      pos.x += Math.sin(e * Math.PI) * 1.6;                                   // a slight arc on the way down
+      camera.fov = lerp(rest.introFov, rest.fov, e);
+    }
+    const scale = close ? close.parallax : 1;
+    const px = mx.step(mouse.x, dt) * scale, py = my.step(mouse.y, dt) * scale, s = scr.step(clamp((window.scrollY || 0) / Math.max(1, innerHeight)), dt) * scale;
     rgt.subVectors(tgt, pos).cross(upv).normalize();
     pos.addScaledVector(rgt, px * 0.5).y += -py * 0.16 + s * 1.3 + Math.sin(t * 0.23) * 0.02;
     tgt.addScaledVector(rgt, px * -1.3).y += py * 0.8 + s * 11;
     camera.position.copy(pos); camera.lookAt(tgt);
+    if (travel.elapsed < travelTime) {
+      const u = smooth(0, travelTime, travel.elapsed);
+      camera.position.lerp(travel.pos, 1 - u);
+      camera.position.x += travel.arc * 4 * u * (1 - u);    // swing around the stepping stone, never through it
+      camera.quaternion.slerp(travel.rotation, 1 - u);
+      camera.lookAt(camera.getWorldDirection(tgt).add(camera.position));    // keep the horizon level through the turn
+      camera.fov = lerp(travel.fov, camera.fov, u);
+    }
     if (W.shake > 0.001) {
       const a = W.shake * W.shake;
       camera.rotation.x += noise1(t * 23, 1) * 0.011 * a; camera.rotation.y += noise1(t * 21, 2) * 0.011 * a; camera.rotation.z += noise1(t * 19, 3) * 0.02 * a;
@@ -225,6 +254,7 @@ function build(canvas, renderer, opts, emit, api, life) {
   let t = 0, presented = false, gust = new Spring(0, 14, 0.7);
   function step(dt, wall = dt) {            // wall: real time passed, so a slow device still finishes the intro on schedule
     t += dt; W.uTime.value = t;
+    if (travel.elapsed < travelTime) travel.elapsed += wall;
     if (transition.elapsed < 1.8) {
       transition.elapsed = Math.min(1.8, transition.elapsed + wall);
       const progress = transition.elapsed / 1.8, eased = progress * progress * (3 - 2 * progress);
@@ -244,6 +274,18 @@ function build(canvas, renderer, opts, emit, api, life) {
   }
 
   api.skip = () => { introT = Math.max(introT, INTRO); setState('ready'); };
+  api.setView = name => {
+    if (life.disposed || !validView(name) || name === api.view) return;
+    // Snapshot the current frame so a second selection can interrupt a move without a jump.
+    travel.pos.copy(camera.position); travel.rotation.copy(camera.quaternion); travel.fov = camera.fov;
+    const end = name === 'garden' ? rest : name === 'cat' ? cat : globe;
+    travel.arc = name === 'cat' || api.view === 'cat' ? 3.6 * smooth(L.CAT.z, L.CAM.z, Math.max(travel.pos.z, end.pos.z)) : 0;
+    api.view = name;
+    W.catClose = name === 'cat';
+    if (introT < INTRO) api.skip();
+    travel.elapsed = frozen || api.paused ? travelTime : 0;
+    if (frozen || api.paused) { placeCamera(t, 0); draw(); }
+  };
   // The page calls this when its text moves without the canvas changing size (fonts arriving, for one).
   api.reframe = () => { if (life.disposed || !cw) return; frame(camera.aspect); if (frozen || api.paused || manual) { placeCamera(t, 0); draw(); } };
   api.setMood = (name) => {
@@ -256,6 +298,7 @@ function build(canvas, renderer, opts, emit, api, life) {
   };
 
   // start mid-scene so the first frame already has ships in the air and cloth in motion
+  W.catClose = api.view === 'cat';
   const warm = opts.startTime ?? 0;
   for (let i = 0, n = Math.round(warm * 30); i < n; i++) { if (frozen || manual) introT = INTRO; step(1 / 30); }
 

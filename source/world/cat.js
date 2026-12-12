@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import { makeKitten } from './kitten.js';
 import { L } from './ground.js';
-import { mesh, group, lamp, setLamp, cyl, fuse } from './kit.js';
+import { mesh, group, lamp, setLamp, fuse } from './kit.js';
 import { Spring, Spring3, clamp, lerp, smooth, noise1, windJS, TAU } from './util.js';
 import { bindMood } from './mood.js';
 
@@ -85,8 +86,6 @@ class Cloth {
 }
 
 
-const ball = (r, mat, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, seg = 28) => { const m = mesh(new THREE.SphereGeometry(r, seg, Math.round(seg * 0.7)), mat, x, y, z); m.scale.set(sx, sy, sz); return m; };
-
 // The cloth already has stable UVs, so woven edges and stitches follow every fold
 // without adding geometry to the simulated scarf tails.
 function scarfWeave(renderer) {
@@ -109,75 +108,24 @@ function scarfWeave(renderer) {
   return map;
 }
 
-const fineCurve = (points, radius, material) => mesh(new THREE.TubeGeometry(
-  new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), 12, radius, 5, false), material);
-
 /**
  * The one character in this world: a round, cream-coloured cat in a yellow scarf,
  * sitting on a marble stepping stone in the pool and watching the machine work.
  */
 export function buildCat(W) {
   const S = (o) => new THREE.MeshStandardMaterial(o);
-  const fur = S({ color: 0xfdeedd, roughness: 0.88 }), pink = S({ color: 0xffa9bd, roughness: 0.7 }), eyeM = S({ color: 0x1b1930, roughness: 0.08, metalness: 0.3, envMapIntensity: 2 });
-  const shine = new THREE.MeshBasicMaterial({ color: 0xffffff }), blushM = new THREE.MeshBasicMaterial({ color: 0xff9db4, transparent: true, opacity: 0.55, depthWrite: false });
-  const whiskM = S({ color: 0xffffff, roughness: 0.5 }), seamM = S({ color: 0xd9c9b6, roughness: 0.85 });
   const scarfM = S({ color: 0xf0b93a, map: scarfWeave(W.renderer), roughness: 0.74, side: THREE.DoubleSide });
   const H = L.CAT, gy = H.y, SC = 1.18, TOP = 0;
 
   const cat = group(H.x, gy - 0.012, H.z); cat.rotation.y = 0.2; cat.scale.setScalar(SC); W.scene.add(cat);
-  const torso = group(0, 0, 0); cat.add(torso);
-  torso.add(ball(0.27, fur, 0, 0.27, 0.02, 1, 1.08, 0.92), ball(0.2, fur, 0, 0.44, -0.02, 0.95, 1, 0.9));
-  for (const s of [-1, 1]) {
-    torso.add(ball(0.15, fur, s * 0.17, 0.14, 0.05, 0.9, 1, 1.12), ball(0.07, fur, s * 0.2, 0.042, -0.13, 0.9, 0.6, 1.5, 16));
-    for (const x of [-0.018, 0.018]) torso.add(fineCurve([
-      [s * 0.2 + x, 0.034, -0.229], [s * 0.2 + x, 0.047, -0.231], [s * 0.2 + x, 0.059, -0.222],
-    ], 0.0017, seamM));
-  }
-  // front legs hang from the shoulders; the right one can reach up
-  const legs = [-1, 1].map((s) => {
-    const sh = group(s * 0.09, 0.33, -0.15); sh.add(mesh(new THREE.CapsuleGeometry(0.054, 0.2, 6, 14), fur, 0, -0.13, 0), ball(0.064, fur, 0, -0.27, -0.02, 1, 0.72, 1.25, 16));
-    for (let k = -1; k <= 1; k++) sh.add(ball(0.012, pink, k * 0.026, -0.29, -0.075, 1, 0.7, 1, 8));
-    for (const x of [-0.021, 0.021]) sh.add(fineCurve([
-      [x, -0.255, -0.091], [x, -0.271, -0.097], [x, -0.286, -0.091],
-    ], 0.0016, seamM));
-    torso.add(sh); return sh;
-  });
-  // head: big, round, with everything that makes it a face
-  const head = group(0, 0.69, -0.03); torso.add(head);
-  head.add(ball(0.235, fur, 0, 0, 0, 1.13, 0.95, 1), ball(0.1, fur, -0.12, -0.075, -0.1, 1.1, 0.8, 1, 20), ball(0.1, fur, 0.12, -0.075, -0.1, 1.1, 0.8, 1, 20));
-  const ears = [-1, 1].map((s) => {
-    const e = group(s * 0.145, 0.15, 0.0), tilt = group(0, 0, 0); e.add(tilt); tilt.rotation.z = -s * 0.32;
-    const outer = mesh(new THREE.ConeGeometry(0.092, 0.18, 20), fur, 0, 0.085, 0); outer.scale.z = 0.62;
-    const inner = mesh(new THREE.ConeGeometry(0.058, 0.125, 16), pink, 0, 0.072, -0.03); inner.scale.z = 0.4;
-    tilt.add(outer, inner, ball(0.092, fur, 0, 0, 0, 1, 0.5, 0.62, 16)); head.add(e);
-    tilt.add(fineCurve([
-      [-0.044, 0.027, -0.049], [-0.026, 0.082, -0.041], [0, 0.139, -0.03],
-      [0.026, 0.082, -0.041], [0.044, 0.027, -0.049],
-    ], 0.0032, fur));
-    return { e, s, sp: new Spring(0, 90, 0.28), flick: 0 };
-  });
-  const eyes = [-1, 1].map((s) => { const g = group(s * 0.1, 0.0, -0.2); g.add(ball(0.043, eyeM, 0, 0, 0, 0.88, 1.18, 0.5, 20), mesh(new THREE.SphereGeometry(0.014, 8, 6), shine, -0.012, 0.02, -0.022), mesh(new THREE.SphereGeometry(0.007, 6, 4), shine, 0.014, -0.014, -0.022)); head.add(g); return g; });
-  head.add(ball(0.017, pink, 0, -0.05, -0.236, 1.35, 0.8, 0.8, 10));
-  for (const s of [-1, 1]) {
-    head.add(ball(0.039, fur, s * 0.028, -0.064, -0.21, 1, 0.63, 0.58, 16));
-    for (const [x, y] of [[0.043, -0.058], [0.053, -0.065], [0.04, -0.073]]) {
-      head.add(ball(0.0022, seamM, s * x, y, -0.231, 1, 1, 0.45, 6));
-    }
-    const m = mesh(new THREE.TorusGeometry(0.02, 0.0045, 5, 12, Math.PI), eyeM, s * 0.02, -0.068, -0.232); m.rotation.z = Math.PI; head.add(m);
-    const b = mesh(new THREE.CircleGeometry(0.04, 18), blushM, s * 0.172, -0.072, -0.172); b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(s * 0.56, -0.1, -0.82).normalize()); b.scale.y = 0.62; head.add(b);
-    for (let k = -1; k <= 1; k++) { const w = mesh(cyl(0.0022, 0.0012, 0.15, 5), whiskM, s * 0.275, -0.065 + k * 0.022, -0.15); w.rotation.set(0.25, 0, s * (Math.PI / 2 - k * 0.2)); head.add(w); }
-  }
-  // scarf wrap; its two tails are cloth
-  const wrap = mesh(new THREE.TorusGeometry(0.168, 0.05, 12, 32).rotateX(Math.PI / 2), scarfM, 0, 0.505, -0.02); wrap.scale.set(1, 1.2, 0.95); torso.add(wrap);
-  const clasp = group(0.056, 0.507, 0.188); clasp.rotation.y = 0.25;
-  clasp.add(mesh(cyl(0.019, 0.019, 0.004, 20).rotateX(Math.PI / 2), W.mat.goldSoft),
-    mesh(new THREE.TorusGeometry(0.019, 0.0025, 6, 20), W.mat.goldSoft, 0, 0, 0.002));
-  const star = new THREE.Shape();
-  for (let i = 0; i < 8; i++) {
-    const a = i / 8 * TAU, r = i % 2 ? 0.0034 : 0.01, x = Math.sin(a) * r, y = Math.cos(a) * r;
-    if (i === 0) star.moveTo(x, y); else star.lineTo(x, y);
-  }
-  star.closePath(); clasp.add(mesh(new THREE.ShapeGeometry(star), seamM, 0, 0, 0.0047)); torso.add(clasp);
+  const kit = makeKitten({quality: W.Q.low ? 'low' : 'mid', scarfMaterial: scarfM});
+  const { torso, head, legs, tailFur } = kit;
+  const ears = kit.ears.map((e,i)=>({e, s:i*2-1, sp:new Spring(0,90,.28)}));
+  cat.add(torso);
+  const contact = new THREE.Mesh(new THREE.PlaneGeometry(1.07,.84).rotateX(-Math.PI/2),
+    new THREE.MeshBasicMaterial({ color:0x41273b,transparent:true,opacity:.68,depthWrite:false, map:W.tex.glow }));
+  contact.position.set(0,.015,-.034);
+  cat.add(contact);
   // A closed, outward-facing tube follows the original animated centreline.
   // The rounded tip is one shared vertex, rather than a collapsed ring of triangles.
   const TN = 26, TR = 20, rings = TN - 1, tipIndex = rings * TR, baseIndex = tipIndex + 1;
@@ -189,23 +137,24 @@ export function buildCat(W) {
     tidx.push(baseIndex, (j + 1) % TR, j);
   }
   tg.setAttribute('position', new THREE.BufferAttribute(tpos, 3)); tg.setIndex(tidx);
-  const tail = new THREE.Mesh(tg, fur); tail.name = 'Cat tail'; tail.frustumCulled = false; cat.add(tail);
+  const tailColor = new Float32Array(tpos.length);
+  for (let i=0;i<baseIndex+1;i++) {
+    const u=i===baseIndex?0:Math.floor(i/TR)/(TN-1);
+    const c=new THREE.Color(0xef9652).lerp(new THREE.Color(0xbb562d),.57*Math.pow(.5+.5*Math.sin(24*u),5));
+    c.lerp(new THREE.Color(0xffedd6),smooth(.69,.78,u)).toArray(tailColor,3*i);
+  }
+  tg.setAttribute('color',new THREE.BufferAttribute(tailColor,3));
+  const tail = new THREE.Mesh(tg, tailFur); tail.name = 'Cat tail'; tail.frustumCulled = false; cat.add(tail);
   const tN = new THREE.Vector3(), tB = new THREE.Vector3(), tT = new THREE.Vector3();
-  // The cat represents the author: keep it clearly lit through every head turn.
-  // It still casts a contact shadow, while normal-based shading preserves its form.
-  cat.traverse(o => { if (o.isMesh) { o.receiveShadow = false; if (o.material !== blushM) o.castShadow = true; } });
-  // one mesh per material for each part that moves on its own
-  tail.userData.keep = true;
-  const parts = [head, ...legs, ...ears.map(e => e.e), ...eyes]; parts.forEach(p => { p.userData.moving = true; });
-  [torso, ...parts].forEach(fuse);
-
+  tail.castShadow=true;
+  // Fibre normals and articulated corneas must stay in skin-local space.
   const v = (x, y, z) => new THREE.Vector3(x, y, z);
-  const tailA = new Cloth({ cols: 7, rows: 21, material: scarfM, windK: 6.2, gravity: 3.4, drag: 0.02, lift: 0.5, scale: SC, rest: (i, j) => v(-0.11 + i / 6 * 0.12, 0.5 - j / 20 * 0.56, 0.165 + j / 20 * 0.168) });
-  const tailB = new Cloth({ cols: 7, rows: 17, material: scarfM, windK: 6.2, gravity: 3.4, drag: 0.02, lift: 0.5, scale: SC, rest: (i, j) => v(-0.03 + i / 6 * 0.12, 0.495 - j / 16 * 0.42, 0.175 + j / 16 * 0.14) });
+  const tailA = new Cloth({ cols: 7, rows: 21, material: scarfM, windK: 6.2, gravity: 3.4, drag: 0.02, lift: 0.5, scale: SC, rest: (i, j) => v(-0.11 + i / 6 * 0.12, 0.418 - j / 20 * 0.56, 0.19 + j / 20 * 0.168) });
+  const tailB = new Cloth({ cols: 7, rows: 17, material: scarfM, windK: 6.2, gravity: 3.4, drag: 0.02, lift: 0.5, scale: SC, rest: (i, j) => v(-0.03 + i / 6 * 0.12, 0.414 - j / 16 * 0.42, 0.202 + j / 16 * 0.14) });
   tailA.mesh.name = 'Scarf tail A'; tailB.mesh.name = 'Scarf tail B';
   tailA.mesh.receiveShadow = tailB.mesh.receiveShadow = false;
   W.scene.add(tailA.mesh, tailB.mesh);
-  const cols = [[head, 0, 0, 0, 0.25], [torso, 0, 0.44, -0.02, 0.2], [torso, 0, 0.27, 0.02, 0.285], [torso, 0.17, 0.14, 0.05, 0.16], [torso, -0.17, 0.14, 0.05, 0.16]];
+  const cols = [[head, 0, 0, 0, 0.29], [torso, 0, 0.44, -0.02, 0.2], [torso, 0, 0.27, 0.02, 0.252], [torso, 0.17, 0.14, 0.05, 0.16], [torso, -0.17, 0.14, 0.05, 0.16]];
   const colS = new Float32Array((cols.length + TN) * 4), ct = new THREE.Vector3();
   const pack = () => {
     cols.forEach(([node, x, y, z, r], i) => { ct.set(x, y, z); node.localToWorld(ct); colS[i * 4] = ct.x; colS[i * 4 + 1] = ct.y; colS[i * 4 + 2] = ct.z; colS[i * 4 + 3] = r * SC + 0.008; });
@@ -249,6 +198,9 @@ export function buildCat(W) {
     const gust = W.uGust.value, sw = sway.step(noise1(t * 0.085, 1), dt), br = Math.sin(t * 1.7);
     // where to look: the arm and the globe, with the odd glance around, or the ships when they come through
     let yT = noise1(t * 0.11, 3) * 0.36 - 0.02, pT = 0.2 + noise1(t * 0.09, 4) * 0.1, attend = 0;
+    if (W.catClose) {
+      yT=-.5+noise1(t*.2,4)*.15; pT=.34+noise1(t*.2,8)*.08;
+    }
     if (W.flyby && W.flyby.active) {
       head.getWorldPosition(hw); d.subVectors(W.flyby.pos, hw);
       const by = cat.rotation.y, lx = d.x * Math.cos(by) - d.z * Math.sin(by), lz = d.x * Math.sin(by) + d.z * Math.cos(by);
@@ -267,7 +219,11 @@ export function buildCat(W) {
     // blink
     nextBlink -= dt; if (nextBlink < 0) { nextBlink = 2 + W.rand() * 4; blink = 0.16; }
     blink = Math.max(0, blink - dt); const lid = blink > 0 ? Math.abs(blink / 0.16 - 0.5) * 2 : 1;
-    eyes.forEach(e => e.scale.set(1, clamp(lid, 0.08, 1) * (1 + ex * 0.12), 1));
+    const sleepy = smooth(0,.76,1-Math.abs((t%32)-19.4)/1.17)*(1-ex);
+    const eyeX=clamp(-1.9*(yT-head.rotation.y-bYaw.x)+noise1(t*.57,15)*.32,-1,1);
+    const eyeY=clamp(1.7*(pT-head.rotation.x)+noise1(t*.47,21)*.23,-1,1);
+    kit.expression(lid,0,sleepy,eyeX,eyeY,0,.34+ex*.48);
+    head.rotation.x+=sleepy*.22;
     // paws: the right one reaches for the ships
     const rc = reach.step(attend, dt);
     legs[0].rotation.set(noise1(t * 0.3, 7) * 0.03, 0, 0); legs[1].rotation.set(rc * 2.1 + rc * Math.sin(t * 7) * 0.12, 0, rc * 0.25);
@@ -277,10 +233,10 @@ export function buildCat(W) {
     tp.set(0, 0.1, 0.24); tN.set(1, 0, 0);
     for (let i = 0; i < TN; i++) {
       const u = i / (TN - 1), th = lerp(0.75, 1.72, smooth(0, 0.55, u)) + u * u * u * 0.9;
-      const ph = amp * Math.pow(u, 1.25) * Math.sin(tph - u * 3.4) + wx0 * 0.12 * u + sw * 0.3 * u;
+      const ph = .69 * smooth(.07,.75,u) + .72 * amp * Math.pow(u, 1.25) * Math.sin(tph - u * 3.4) + wx0 * 0.12 * u + sw * 0.3 * u;
       tT.set(Math.sin(ph), Math.sin(th) * Math.cos(ph), Math.cos(th) * Math.cos(ph));
       tB.crossVectors(tT, tN).normalize(); tN.crossVectors(tB, tT).normalize();              // carry the frame along the curve
-      const r = lerp(0.058, 0.05, u) * (u > 0.9 ? Math.sqrt(Math.max(0, 1 - Math.pow((u - 0.9) / 0.1, 2))) : 1) * (u < 0.06 ? 0.6 + u * 6.6 : 1);
+      const r = lerp(.068, .089, smooth(0,.7,u)) * (u > 0.82 ? Math.sqrt(Math.max(0, 1 - Math.pow((u - .82) / .18, 2))) : 1) * (u < 0.06 ? 0.6 + u * 6.6 : 1);
       tp.toArray(tailCenters, i * 3); tailRadii[i] = r;
       if (i === 0) tp.toArray(tpos, baseIndex * 3);
       if (i === TN - 1) { tp.toArray(tpos, tipIndex * 3); continue; }

@@ -4,143 +4,101 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Angel Xu</title>
-<meta name="description" content="Essays by Angel Xu on robotics and physical AI, where technology is heading, and the world at large.">
+<meta name="description" content="Angel Xu, founder and CEO of Spatial Superintelligence. Essays on robotics, physical AI, and the world at large.">
 <meta property="og:title" content="Angel Xu">
-<meta property="og:description" content="Essays by Angel Xu on robotics and physical AI, where technology is heading, and the world at large.">
+<meta property="og:description" content="Angel Xu, founder and CEO of Spatial Superintelligence. Essays on robotics, physical AI, and the world at large.">
 <meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://angelxu.ai/assets/img/share.jpg?v=51026aeff3">
 <link rel="canonical" href="https://angelxu.ai/">
 <meta property="og:url" content="https://angelxu.ai/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="modulepreload" href="./assets/js/world.js?v=48bbec2ae8">
-<link rel="preload" as="image" type="image/webp" href="./assets/img/world-marble.webp?v=8a7a899afa">
 <script>
 (() => {
-  const q = new URLSearchParams(location.search), asked = q.get("time"), hour = new Date().getHours();
-  let saved;
-  try { saved = localStorage.getItem("world-mood"); } catch (e) {}
-  const valid = (value) => value === "day" || value === "night";
-  const mood = valid(asked) ? asked : (valid(saved) ? saved : (hour >= 6 && hour < 18 ? "day" : "night"));
-  const intro = !q.has("still") && !matchMedia("(prefers-reduced-motion: reduce)").matches && (!q.has("manual") || q.has("intro"));
-  document.documentElement.dataset.worldMood = mood;
-  document.documentElement.dataset.worldPose = intro ? "intro" : "rest";
-  const poster = document.createElement("link");
-  poster.rel = "preload"; poster.as = "image"; poster.fetchPriority = "high";
-  const name = mood + (matchMedia("(max-width: 40rem)").matches ? "-mobile" : "") + (intro ? "-intro" : "");
-  poster.href = "./assets/img/world-" + name + ".webp?v=" + {"day":"2cc41ffbc0","day-intro":"033605d2d0","day-mobile":"fb4bc6965a","day-mobile-intro":"6a3ae59856","night":"917faf07f2","night-intro":"1a945531d0","night-mobile":"2ae7cc48ff","night-mobile-intro":"5e32569a07"}[name];
-  document.head.appendChild(poster);
+  const root = document.documentElement, q = new URLSearchParams(location.search);
+  const hour = new Date().getHours();
+  let chosen;
+  try { chosen = localStorage.getItem("world-mood"); } catch {}
+  root.dataset.worldMood = [q.get("time"), chosen].find(m => m === "night" || m === "day")
+    || (hour >= 6 && hour < 18 ? "day" : "night");
 })();
 </script>
+
+<script defer src="assets/js/sky.js?v=be3295925a"></script>
 <link rel="preload" href="assets/fonts/archivo-latin-standard-normal.woff2?v=e3a28eade2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=559173dcbe">
+<link rel="stylesheet" href="assets/css/site.css?v=b47e2d8b4c">
 </head>
 <body class="home-page">
 <a class="skip" href="#main">Skip to the writing</a>
-<section class="world" id="top" aria-label="Angel Xu">
-<canvas id="world" aria-hidden="true"></canvas>
-<div class="world-scrim" aria-hidden="true"></div>
-<header class="world-bar">
-<span class="home">Angel Xu</span>
-<nav aria-label="Main navigation"><a href="#writing">Writing</a><a href="#about">About</a><button class="world-mood" type="button" aria-label="Switch to night mode" title="Switch to night mode" hidden>
-<svg class="mood-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3.75"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
-<svg class="mood-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 13.1A8.6 8.6 0 0 1 10.9 3.5a8.6 8.6 0 1 0 9.6 9.6Z"/></svg>
-</button></nav>
-</header>
-<p class="world-loading" role="status" hidden>Loading the world</p>
-<div class="world-copy">
-<p class="eyebrow">Writing &amp; thinking</p>
-<h1>Angel Xu</h1>
-<p class="lede">Essays on robotics and physical AI, where technology is heading, and the world at large.</p>
-<p class="actions"><a class="cta" href="writing/agentic-robotics/">Read the latest essay</a></p>
-</div>
-<a class="world-scroll" href="#writing"><span>Scroll down for all writing</span><svg class="scroll-arrow" viewBox="0 0 20 28" fill="none" aria-hidden="true"><path d="M10 2v22m-6-6 6 6 6-6"/></svg></a>
+<section id="top" class="sky" aria-labelledby="name">
+  <div class="painting" aria-hidden="true"></div>
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="Angel Xu home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 54" fill="none" aria-hidden="true">
+<path d="M10 29Q7 6 12 5q3-1 14 7 6-2 13-.5Q49 3 52 5q3 1 1 21C60 50 9 55 10 29Z" fill="#fff8e9" stroke="#162447" stroke-width="2"/>
+<path d="M11 25Q10 7 13 6q2 0 12 7l7-.7Q28 22 22 25zm41-3q2-15-1-16l-12 7-5-.8q5 12 10 13Z" fill="#ffb46b"/>
+<g fill="#162447"><ellipse cx="22" cy="27" rx="2.55" ry="3.3"/><ellipse cx="42" cy="27" rx="2.55" ry="3.3"/></g>
+<path d="M28 31q2.1 3.4 4 0 2.1 3.4 4 0" stroke="#67383d" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M15 28C-19 46 31 48 58 23" stroke="#759aff" stroke-width="3.1" stroke-linecap="round"/>
+<path d="M56 13q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9" fill="#ffcb58"/></svg></a>
+    <nav aria-label="Main navigation">
+      <a href="#writing">Writing</a>
+      <a href="#about">About</a>
+      <a href="garden/" class="garden-nav">Garden</a>
+    </nav>
+    <div class="utilities"><ul class="social"><li><a class="social-link" href="https://x.com/angel_flowstate" rel="me noopener" aria-label="@angel_flowstate on X" title="@angel_flowstate on X"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></li></ul><button class="mood" type="button" hidden aria-label="Switch to night mode"><svg class="icon moon" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.65" fill="none"><path d="M20.7 14.8a9 9 0 0 1-11.5-11.5A9 9 0 1 0 20.7 14.8Z"/><path d="M17.2 2.1c.4 3.6.8 4 4.2 4.4-3.4.5-3.8.9-4.2 4.4-.4-3.5-.8-3.9-4.2-4.4 3.4-.4 3.8-.8 4.2-4.4Z" fill="currentColor" stroke="none"/></svg><svg class="icon sun" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.65" fill="none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button></div>
+  </header>
+  <div class="greeting">
+    <h1 id="name">Angel <span>Xu</span></h1>
+    <p class="lead"><span>Founder &amp; CEO&nbsp;of <a href="https://s2.inc/">Spatial Superintelligence</a>.</span> <span>I write about robotics, physical&nbsp;AI, and the world at large.</span></p>
+    <div class="actions">
+      <a class="button" href="writing/agentic-robotics/"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.65" fill="none"><path d="M12 6Q7 3 2 4.5v14Q7 17 12 20q5-3 10-1.5v-14Q17 3 12 6v14"/></svg> Read the latest essay</a>
+      <a class="enter" href="garden/"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.65" fill="none"><circle cx="12" cy="12" r="8"/><path d="M4 12C-2 17-1 21 13 14S23 4 19.5 6"/><path d="m20 1 .8 2.2L23 4l-2.2.8L20 7l-.8-2.2L17 4l2.2-.8Z" fill="currentColor" stroke="none"/></svg> Enter the garden</a>
+    </div>
+  </div>
+  <div class="port" data-model="assets/js/flight.js?v=e9fc7ba275" data-poses='["assets/img/flight-0.webp?v=6c4ad0a30f", "assets/img/flight-1.webp?v=a7bd16a258", "assets/img/flight-2.webp?v=70bb481419", "assets/img/flight-3.webp?v=87d82737a3", "assets/img/flight-4.webp?v=2adda9af2e", "assets/img/flight-5.webp?v=3e8af37619", "assets/img/flight-6.webp?v=b6ad09372f", "assets/img/flight-7.webp?v=a2f06e131f", "assets/img/flight-8.webp?v=8597c2ee50"]'>
+    <img class="standby" src="assets/img/flight-0.webp?v=6c4ad0a30f" alt="A ginger kitten and a duckling aboard a small hovering observatory." width="1100" height="1100" fetchpriority="high">
+    <canvas aria-hidden="true"></canvas>
+    <span class="sr-only" role="status"></span>
+    <button type="button" class="pet" aria-label="Say hello to the kitten and duckling">
+      <span>Say hi!<svg viewBox="0 0 70 43" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M65 4Q59 32 8 30m8-8-10 8 11 7"/></svg></span>
+    </button>
+  </div>
+  <a class="down" href="#writing" aria-label="Scroll down to writing"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.65" fill="none"><path d="M12 3v18M5 14l7 7 7-7"/></svg></a>
 </section>
-<script>
-(async () => {
-const root = document.querySelector(".world"), html = document.documentElement, toggle = root.querySelector(".world-mood");
-const canvas = document.getElementById("world");
-const q = new URLSearchParams(location.search), still = q.has("still"), stillTime = Number.parseFloat(q.get("still"));
-const reduced = still || matchMedia("(prefers-reduced-motion: reduce)").matches;
-root.classList.toggle("is-static", reduced);
-let seen = false;
-try { seen = sessionStorage.getItem("world-seen") === "1"; sessionStorage.setItem("world-seen", "1"); } catch (e) {}
-// The head selects the mood before the first paint, including the loading preview.
-let mood = html.dataset.worldMood || "day";
-const loading = root.querySelector(".world-loading");
-// On a portrait screen the scene keeps its subject between the navigation and the text below it.
-const bar = root.querySelector(".world-bar"), copy = root.querySelector(".world-copy");
-const band = () => {
-  const r = root.getBoundingClientRect(), b = bar.getBoundingClientRect(), h = r.height || 1;
-  return [((b.top + b.bottom) / 2 - r.top) / h, (copy.getBoundingClientRect().top - r.top) / h];
-};
-const set = (s) => { root.classList.remove("is-loading", "is-intro", "is-ready"); root.classList.add("is-" + s); loading.hidden = s !== "loading"; };
-const showMood = () => {
-  html.dataset.worldMood = root.dataset.mood = mood;
-  const label = "Switch to " + (mood === "day" ? "night" : "day") + " mode";
-  toggle.setAttribute("aria-label", label); toggle.title = label;
-};
-const busy = (value) => { toggle.disabled = value; toggle.setAttribute("aria-busy", String(value)); };
-let world = null, skipped = false, generation = 0, timer, modulePromise;
-const skip = () => { skipped = true; if (world) world.skip(); set("ready"); };
-addEventListener("keydown", (e) => { if (e.key === "Escape") skip(); });
-const start = async () => {
-  const run = ++generation, target = canvas;
-  const current = () => run === generation && target === canvas;
-  const finish = () => { clearTimeout(timer); busy(false); };
-  const fail = () => { if (!current()) return; html.classList.add("no-webgl"); set("ready"); finish(); };
-  set("loading"); busy(true); clearTimeout(timer);
-  target.addEventListener("world:state", (e) => { if (current()) set(e.detail); });
-  target.addEventListener("world:fail", fail);
-  target.addEventListener("world:loaded", () => {
-    if (!current()) return;
-    html.classList.remove("no-webgl"); root.classList.add("has-frame"); finish();
-    if (skipped) world?.skip();
-  });
-  timer = setTimeout(() => { if (current() && !root.classList.contains("has-frame")) { skip(); fail(); } }, 15000);
-  try {
-    const { startWorld } = await (modulePromise ||= import("./assets/js/world.js?v=48bbec2ae8"));
-    if (!current()) return;
-    world = startWorld(target, {
-      reducedMotion: reduced, startTime: still && Number.isFinite(stillTime) && stillTime >= 0 ? stillTime : (reduced ? 9 : 0),
-      intro: skipped ? 0 : (seen ? 3.2 : 7.5), quality: q.get("q") || undefined,
-      manual: q.has("manual"), manualIntro: q.has("intro"), time: mood, band, marble: "./assets/img/world-marble.webp?v=8a7a899afa",
-    });
-    if (!world) fail(); else if (skipped) world.skip();
-  } catch (err) { console.warn(err); fail(); }
-};
-toggle.addEventListener("click", () => {
-  if (toggle.disabled) return;
-  mood = mood === "day" ? "night" : "day";
-  showMood();
-  try { localStorage.setItem("world-mood", mood); } catch (e) {}
-  try { const url = new URL(location.href); url.searchParams.set("time", mood); history.replaceState(history.state, "", url); } catch (e) {}
-  world?.setMood(mood);
-  if (!world) html.dataset.worldPose = "rest";
-});
-showMood(); toggle.hidden = false; start();
-if (document.fonts) document.fonts.ready.then(() => world?.reframe());
-})();
-</script>
 <main id="main" tabindex="-1">
-<section class="section" id="writing">
-<h2>Writing</h2>
-<article class="entry">
-<p class="entry-meta"><time datetime="2026-11-17">17 November 2026</time><span>Robotics and physical AI</span></p>
+  <section id="writing" class="section">
+    <h2>Writing<svg viewBox="0 0 60 64" class="stars" aria-hidden="true" fill="currentColor"><path d="M24 9C26 27 29 30 44 33 29 35 26 39 24 57 21 39 18 35 3 33 18 30 21 27 24 9Z"/><path d="M48 0Q49 11 58 12 49 13 48 24 47 13 38 12 47 11 48 0ZM44 45Q45 53 52 54 45 55 44 63 43 55 36 54 43 53 44 45Z"/></svg></h2>
+    <article class="entry illustrated" lang="en">
+<a class="cover" href="writing/agentic-robotics/" tabindex="-1" aria-hidden="true"><img loading="lazy" src="assets/img/robot.webp?v=5f6323a8b9" width="1280" height="853" alt=""></a>
+<div class="details">
+<p class="caption">Robotics and physical AI</p>
 <h3><a href="writing/agentic-robotics/">How robots become agentic: four approaches</a></h3>
-<p>Layered orchestration, code as policy, constraint-mediated generation and direct control: what each does, the evidence so far, and where the lines blur. 16-minute read.</p>
-<p class="entry-alt"><a href="zh/writing/agentic-robotics/" lang="zh-Hans" hreflang="zh-Hans">中文版：How robots become agentic: four approaches</a></p>
+<p class="date"><time datetime="2026-11-17">17 November 2026</time> <span>·</span> 16-minute read</p>
+<p class="abstract">How does a robot turn a decision into motion? I follow four paths from the model to the motors and look at where they overlap.</p>
+<div class="read"><a href="writing/agentic-robotics/">Read essay <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.65" fill="none"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a><a class="edition" href="zh/writing/agentic-robotics/" lang="zh-Hans" hreflang="zh-Hans">中文版 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.65" fill="none"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></div>
+</div>
 </article>
-</section>
-<section class="section about" id="about">
-<h2>About</h2>
-<p>Angel Xu is the founder and CEO of Spatial Superintelligence Inc. The essays here cover robotics and physical AI, where technology is heading, and the world at large.</p>
-<ul class="links"><li><a href="https://x.com/angel_flowstate" rel="me noopener" aria-label="@angel_flowstate on X"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg><span>@angel_flowstate</span></a></li></ul>
-</section>
+  </section>
+  <section id="about" class="section">
+    <div class="bio">
+      <h2>About me<svg viewBox="0 0 60 64" class="stars" aria-hidden="true" fill="currentColor"><path d="M24 9C26 27 29 30 44 33 29 35 26 39 24 57 21 39 18 35 3 33 18 30 21 27 24 9Z"/><path d="M48 0Q49 11 58 12 49 13 48 24 47 13 38 12 47 11 48 0ZM44 45Q45 53 52 54 45 55 44 63 43 55 36 54 43 53 44 45Z"/></svg></h2>
+      <p>I’m Angel. I lead <a href="https://s2.inc/">Spatial Superintelligence</a>. We’re exploring how AI can understand a space, change it in code, and test what happens next.</p>
+<p>Our first product, <a href="https://robolife.s2.inc/">RoboLife</a>, helps people give a robot a task in plain language.</p>
+<p>This is where I write about the questions that follow me home.</p>
+      <ul class="links"><li><a href="https://x.com/angel_flowstate" rel="me noopener" aria-label="@angel_flowstate on X"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg><span>@angel_flowstate</span></a></li></ul>
+    </div>
+    <a class="coffee" href="garden/?view=cat" aria-label="Visit the cat in the garden">
+      <img src="assets/img/coffee.webp?v=7ae58b2897" width="900" height="900" loading="lazy" alt="A sleepy ginger kitten yawns over a mug and a laptop.">
+      <span aria-hidden="true"><i>z</i><i>z</i><i>z</i></span>
+    </a>
+  </section>
 </main>
 <footer class="foot">
-<span>&copy; 2026 Angel Xu</span>
-<ul class="foot-links"><li><a class="social-link" href="https://x.com/angel_flowstate" rel="me noopener" aria-label="@angel_flowstate on X" title="@angel_flowstate on X"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></li></ul>
+<span>© 2026 Angel Xu</span>
+
+<a class="back" href="#top">Back to top <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" stroke-width="1.65" fill="none"><path d="M12 21V3M5 10l7-7 7 7"/></svg></a>
 </footer>
+<script defer src="assets/js/cover.js?v=2ad428aec7"></script>
 </body>
 </html>
