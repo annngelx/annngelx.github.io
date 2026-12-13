@@ -93,8 +93,33 @@ button { cursor:pointer; color:inherit; font:inherit; background:none; border:no
 .painting i:nth-child(11n) { width:9px; height:11px; clip-path:polygon(50% 0,60% 38%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 38%); }
 @keyframes pulse { 0%{opacity:.17} 90%,100%{opacity:1} }
 .port { position:absolute; top:50.5%; left:72.45%; width:min(53.75vw,91%); max-width:100vh; aspect-ratio:1; transform:translate(-50%,-50%); z-index:0; }
-.port canvas,.standby { position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none }
-.port:not(.online) canvas,.online .standby { visibility:hidden }
+.voyagers,.stardust { position:absolute; inset:0; pointer-events:none }
+.voyagers img { position:absolute; display:block; height:auto; pointer-events:none; user-select:none }
+.deck { inset:0; width:100% }
+/* Each cutout sits on the same line of contact with the deck. */
+.friends { width:64%; left:18%; top:16%; filter:drop-shadow(0 .18em .16em #1c16511c) }
+.satellite { position:absolute; top:24%; left:6%; width:88%; height:39%; transform:rotate(24deg); border:1px solid #7996db64; border-radius:50%; pointer-events:none }
+[data-world-mood=night] .satellite { border-color:#d9ecff66 }
+.satellite i { position:absolute; left:100%; top:50%; width:4.5%; aspect-ratio:1; border-radius:50%; transform:translate(-50%,-50%); background:radial-gradient(circle at 32% 28%,white,#c1f6ff 22%,#68b5fa 60%,#5b65c9); box-shadow:0 0 .92em #76c6ff96 }
+.satellite i::after { content:""; position:absolute; inset:32% -35%; border:1px solid #ffdfa4; border-top-color:transparent; border-radius:50%; transform:rotate(-52deg) }
+.stardust { color:#ffd36f }
+.stardust i { position:absolute; width:5.6%; aspect-ratio:4/5; top:22%; left:13%; filter:drop-shadow(0 0 .45em currentColor) }
+.stardust i::before { content:""; display:block; width:100%; height:100%; background:radial-gradient(white,currentColor 78%); clip-path:polygon(50% 0,57% 24%,64% 36%,76% 43%,100% 50%,77% 56%,64% 64%,57% 77%,50% 100%,43% 77%,36% 64%,23% 56%,0 50%,24% 43%,36% 36%,43% 24%) }
+.stardust i:nth-child(2) { width:2.3%; left:21%; top:19%; animation-delay:-1.2s }
+.stardust i:nth-child(3) { width:2.8%; left:37%; top:11%; animation-delay:-.6s }
+.stardust i:nth-child(4) { width:4.3%; left:82%; top:30%; animation-delay:-1.9s; color:#93e6ff }
+.stardust i:nth-child(5) { width:2%; left:80%; top:38%; animation-delay:-.85s; color:#c9efff }
+@media (prefers-reduced-motion:no-preference) {
+  .voyagers { animation:float-in-orbit 5s ease-in-out infinite }
+  .stardust { translate:var(--drift-x,0) var(--drift-y,0); transition:translate .6s ease-out }
+  .stardust i { animation-name:twinkle; animation-duration:3s; animation-iteration-count:infinite }
+  @supports (offset-path:ellipse(50% 50%)) {
+    .satellite i { left:0; top:0; transform:none; offset-path:ellipse(50% 50%); offset-rotate:0deg; animation:revolve 26s linear infinite }
+  }
+}
+@keyframes float-in-orbit { 0%,100% { translate:0 -.65% } 50% { translate:0 .65% } }
+@keyframes twinkle { 50% { scale:.7; opacity:.65 } }
+@keyframes revolve { to { offset-distance:100% } }
 .pet { position:absolute; inset:13% 7% 6% 9%; border-radius:50%; -webkit-tap-highlight-color:transparent; }
 .pet span { position:absolute; right:11%; top:5%; font:500 clamp(1.3rem,1.95vw,2.3rem)/1 var(--script); color:var(--ink); transform:rotate(9deg); white-space:nowrap; transition:transform .27s }
 .pet svg { display:block; width:2.3em; margin:.05em auto 0 -.65em }

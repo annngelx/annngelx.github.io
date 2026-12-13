@@ -103,7 +103,7 @@ def head(title, desc, prefix, lang="en", kind="website", path="", alternates=Non
     if path is None:
         more.append('<meta name="robots" content="noindex">')
     elif SITE_URL:
-        image = ver(cover or "assets/img/share.jpg")
+        image = ver(cover or "assets/img/share-illustrated.jpg")
         more.append(f'<meta property="og:image" content="{SITE_URL}/{image}">')
         more.append(f'<link rel="canonical" href="{SITE_URL}/{path}">')
         more.append(f'<meta property="og:url" content="{SITE_URL}/{path}">')
@@ -510,11 +510,15 @@ def build_home(articles):
       <a class="enter" href="garden/">{PLANET} Enter the garden</a>
     </div>
   </div>
-  <div class="port" data-model="{ver('assets/js/flight.js')}" data-poses='{json.dumps([ver("assets/img/flight-"+str(i)+".webp") for i in range(9)])}'>
-    <img class="standby" src="{ver('assets/img/flight-0.webp')}" alt="A ginger kitten and a duckling aboard a small hovering observatory." width="1100" height="1100" fetchpriority="high">
-    <canvas aria-hidden="true"></canvas>
+  <div class="port" data-poses='{json.dumps([ver("assets/img/friends-"+str(i)+".webp") for i in range(9)])}'>
+    <div class="satellite" aria-hidden="true"><i></i></div>
+    <div class="voyagers">
+      <img class="deck" src="{ver('assets/img/orbit-deck.webp')}" width="1400" height="1400" alt="">
+      <img class="friends" src="{ver('assets/img/friends-0.webp')}" alt="A fluffy ginger kitten in a gold scarf snuggles up to a duckling on a hovering platform." width="1254" height="1254" fetchpriority="high">
+    </div>
+    <div class="stardust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <span class="sr-only" role="status"></span>
-    <button type="button" class="pet" aria-label="Say hello to the kitten and duckling">
+    <button type="button" class="pet" aria-label="Say hi to the kitten and duckling" hidden>
       <span>Say hi!<svg viewBox="0 0 70 43" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M65 4Q59 32 8 30m8-8-10 8 11 7"/></svg></span>
     </button>
   </div>

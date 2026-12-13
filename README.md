@@ -1,6 +1,6 @@
 # Angel Xu
 
-A static personal site with two interactive Three.js scenes and bilingual essays.
+A static personal site with an interactive illustrated homepage, a Three.js garden and bilingual essays.
 
 ```
 site/      <- the published site
@@ -9,8 +9,8 @@ site/      <- the published site
   writing/agentic-robotics/          the essay in English
   zh/writing/agentic-robotics/       the same essay in Chinese
   assets/css/site.css                all styles
-  assets/js/cover.js                 homepage interaction and stills for reduced motion
-  assets/js/flight.js                bundled Three.js homepage scene
+  assets/js/cover.js                 illustrated homepage interactions
+  assets/js/flight.js                original 3D hero, retained for comparison
   assets/js/world.js                 bundled Three.js garden and MIT licence
   assets/js/sky.js                   shared day and night controls
   assets/js/garden.js                camera controls and fallback views
@@ -61,11 +61,11 @@ Vercel runs `source/vercel-build.sh` (see `vercel.json`): it builds the 3D modul
 
 ## Homepage
 
-The homepage opens in orbit above Earth. The kitten follows the pointer. Activate “Say hi!” with a tap, a click or the keyboard to cycle through a high five, a yawn, a cuddle with the duckling, a yellow daisy, a sun hat, a headset, peekaboo and a wink with a floating heart. Moving the pointer back and forth across the forehead gives the kitten a scratch. The About illustration links to the same kitten in the water garden.
+The homepage opens in orbit above Earth. Use “Say hi!” with a tap, click or the keyboard to cycle through a high five, a yawn, a cuddle, a daisy, a sun hat, a headset, peekaboo and a wink. Brushing the kitten’s forehead with the pointer triggers a cuddle. The About illustration links to the interactive 3D water garden.
 
-The homepage uses a separate Three.js bundle that loads near the viewport and pauses offscreen. The nine transparent WebP files at `site/assets/img/flight-*.webp` are renders of the same rig. Visitors with reduced motion, data saver or no WebGL can still tap through the poses. The two sky backgrounds, the robot hand, the coffee and sleeping kittens and the illustration for the 404 page were created using OpenAI ImageGen.
+The cover uses transparent portraits of the kitten and duckling over a render of their original platform. `site/assets/img/friends-0.webp` is the resting pose and `friends-1.webp` through `friends-8.webp` are the reactions. Update their descriptions in `site/assets/js/cover.js` if you change their order. Rebuild the pages to update the image hashes. The page works without WebGL and respects reduced motion. The original 3D hero and its poses remain in the repository and are no longer downloaded by the homepage.
 
-To refresh the pose images after editing the model, render the cover canvas in a transparent 860 × 860 square at 1.28× scale with night lighting. With reduced motion enabled, call the bundled `launch(canvas)` directly on a clean cover with no action set, then dispatch `new CustomEvent("pet", {detail: i})` on its `.port` container for each subsequent pose with i from 1 through 8. Export the nine images in order from 0 through 8 and refresh page hashes with the Python build.
+The portraits, sky backgrounds, robot hand, coffee and sleeping kittens and the illustration for the 404 page were created using OpenAI ImageGen.
 
 Edit the following in `source/build.py` and run `python3 source/build.py` after installing the dependency in `source/requirements.txt`.
 
