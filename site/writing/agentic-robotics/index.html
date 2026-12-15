@@ -28,26 +28,17 @@
 
 <script defer src="../../assets/js/sky.js?v=be3295925a"></script>
 <link rel="preload" href="../../assets/fonts/archivo-latin-standard-normal.woff2?v=e3a28eade2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../assets/css/site.css?v=56d9b3021a">
+<link rel="stylesheet" href="../../assets/css/site.css?v=55eac0e26e">
 <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("rail")==="closed")document.documentElement.classList.add("rail-closed")}catch(e){}</script>
 </head>
 <body class="has-rail">
 <a class="skip" href="#main">Skip to the essay</a>
 <aside class="rail" id="rail" aria-label="Article navigation">
-<a class="rail-brand" href="../../"><span class="rail-avatar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 54" fill="none" aria-hidden="true">
-<path d="M10 29Q7 6 12 5q3-1 14 7 6-2 13-.5Q49 3 52 5q3 1 1 21C60 50 9 55 10 29Z" fill="#fff8e9" stroke="#162447" stroke-width="2"/>
-<path d="M11 25Q10 7 13 6q2 0 12 7l7-.7Q28 22 22 25zm41-3q2-15-1-16l-12 7-5-.8q5 12 10 13Z" fill="#ffb46b"/>
-<g fill="#162447"><ellipse cx="22" cy="27" rx="2.55" ry="3.3"/><ellipse cx="42" cy="27" rx="2.55" ry="3.3"/></g>
-<path d="M28 31q2.1 3.4 4 0 2.1 3.4 4 0" stroke="#67383d" stroke-width="1.5" stroke-linecap="round"/>
-<path d="M15 28C-19 46 31 48 58 23" stroke="#759aff" stroke-width="3.1" stroke-linecap="round"/>
-<path d="M56 13q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9" fill="#ffcb58"/></svg></span><span class="rail-name">Angel Xu</span></a>
 <p class="rail-title">How robots become agentic: four approaches</p>
 <p class="rail-lang" aria-label="Language"><span aria-current="true">English</span> / <a href="../../zh/writing/agentic-robotics/" lang="zh-Hans" hreflang="zh-Hans" data-lang-switch>中文</a></p>
 <div class="rail-head"><p class="rail-label" id="rail-contents">Contents</p><button class="rail-close" type="button" aria-label="Hide the sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 <nav class="rail-tree" aria-labelledby="rail-contents"><ol><li><a href="#how-the-2026-surveys-count">How the 2026 surveys count</a></li><li><a href="#1-layered-orchestration">1. Layered orchestration</a></li><li><a href="#2-code-as-policy">2. Code as policy</a></li><li><a href="#3-constraint-and-objective-mediated-generation">3. Constraint- and objective-mediated generation</a></li><li><a href="#4-frontier-models-in-direct-control">4. Frontier models in direct control</a></li><li><a href="#hybrids-choosing-the-path-step-by-step">Hybrids: choosing the path step by step</a></li><li class="has-kids"><a href="#beyond-run-time-agents-that-improve-robots">Beyond run time: agents that improve robots</a><button class="kids-toggle" type="button" aria-expanded="false" aria-label="Show the parts of Beyond run time: agents that improve robots"></button><ol><li><a href="#self-improvement">Self-improvement</a></li><li><a href="#data-and-world-generation">Data and world generation</a></li></ol></li><li><a href="#side-by-side">Side by side</a></li><li><a href="#where-the-lines-blur-and-what-is-still-open">Where the lines blur, and what is still open</a></li><li><a href="#demo-videos-and-project-pages">Demo videos and project pages</a></li><li><a href="#sources">Sources</a></li></ol></nav>
 <div class="rail-progress"><span class="rail-meter" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="fill"></span></span><span class="pct" data-progress>0%</span></div>
-<p class="rail-hint">Press <kbd>&uarr;</kbd> / <kbd>&darr;</kbd> to scroll</p>
-<p class="rail-label">Share</p>
 <ul class="rail-actions">
 <li><button type="button" data-copy data-done="Link copied" data-fail="Copy it from the address bar"><span aria-live="polite">Copy article link</span></button></li>
 <li><a href="#top">Back to title &uarr;</a></li>
@@ -451,7 +442,7 @@
   const openBtn = document.querySelector(".rail-open"), closeBtn = rail.querySelector(".rail-close"), scrim = document.querySelector(".rail-scrim");
   const background = [...document.body.children].filter((node) => ![rail, openBtn, scrim].includes(node) && node.tagName !== "SCRIPT");
   const originalInert = new Map(background.map((node) => [node, node.inert]));
-  let modalActive = false, previousOverflow;
+  let modalActive = false;
   const isOpen = () => (wide.matches ? !root.classList.contains("rail-closed") : root.classList.contains("rail-shown"));
   const sync = () => {
     const o = isOpen(), modal = o && !wide.matches;
@@ -460,12 +451,6 @@
     else { rail.removeAttribute("role"); rail.removeAttribute("aria-modal"); }
     if (modal !== modalActive) {
       background.forEach((node) => { node.inert = modal || originalInert.get(node); });
-      if (modal) {
-        previousOverflow = [root.style.overflow, document.body.style.overflow];
-        root.style.overflow = document.body.style.overflow = "hidden";
-      } else {
-        [root.style.overflow, document.body.style.overflow] = previousOverflow;
-      }
       modalActive = modal;
     }
   };
@@ -509,8 +494,14 @@
     if (!wide.matches) setOpen(false, false);
     target.setAttribute("tabindex", "-1"); target.focus({ preventScroll: true });
   }));
-  const more = () => tree.classList.toggle("has-more", tree.scrollTop + tree.clientHeight < tree.scrollHeight - 6);
-  tree.addEventListener("scroll", more, { passive: true });
+  // Reveal just the active link inside Contents, without scrolling the article.
+  const reveal = () => {
+    const a = links[current];
+    if (!a || !a.offsetHeight) return;
+    const item = a.getBoundingClientRect(), box = tree.getBoundingClientRect();
+    if (item.top < box.top + 8) tree.scrollTop += item.top - box.top - 8;
+    else if (item.bottom > box.bottom - 8) tree.scrollTop += item.bottom - box.bottom + 8;
+  };
   let current = -2, queued = false;
   const update = () => {
     queued = false;
@@ -526,13 +517,13 @@
     const a = links[idx];
     if (a) {
       const branch = a.closest("li.has-kids"); if (branch) setBranch(branch, true);
-      const top = a.getBoundingClientRect().top - tree.getBoundingClientRect().top + tree.scrollTop, bottom = top + a.offsetHeight;      // keep the current line in view inside the list
-      if (top < tree.scrollTop + 8) tree.scrollTop = top - 8; else if (bottom > tree.scrollTop + tree.clientHeight - 8) tree.scrollTop = bottom - tree.clientHeight + 8;
+      reveal();
     }
-    more();
   };
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
+  new ResizeObserver(reveal).observe(tree);
+  openBtn.addEventListener("click", reveal);
 
   // switching language keeps the reader at the same section (headings share ids across languages)
   document.querySelectorAll("[data-lang-switch]").forEach((a) => a.addEventListener("click", () => {

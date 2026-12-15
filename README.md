@@ -63,6 +63,8 @@ Vercel runs `source/vercel-build.sh` (see `vercel.json`): it builds the 3D modul
 
 The homepage opens in orbit above Earth. Use “Say hi!” with a tap, click or the keyboard to cycle through a high five, a yawn, a cuddle, a daisy, a sun hat, a headset, peekaboo and a wink. Brushing the kitten’s forehead with the pointer triggers a cuddle. The About illustration links to the interactive 3D water garden.
 
+Writing lists all published essays. The count includes each essay once, even when both languages are available. The footer repeats the main navigation.
+
 The cover uses transparent portraits of the kitten and duckling over a render of their original platform. `site/assets/img/friends-0.webp` is the resting pose and `friends-1.webp` through `friends-8.webp` are the reactions. Update their descriptions in `site/assets/js/cover.js` if you change their order. Rebuild the pages to update the image hashes. The page works without WebGL and respects reduced motion. The original 3D hero and its poses remain in the repository and are no longer downloaded by the homepage.
 
 The portraits, sky backgrounds, robot hand, coffee and sleeping kittens and the illustration for the 404 page were created using OpenAI ImageGen.
@@ -90,12 +92,14 @@ How the Markdown is laid out for reading:
 
 - Titles and summaries share the reading column. The illustrated cover extends beyond it on wider screens.
 - A bold line on its own (`**Key evidence**`) becomes a small heading for the list or passage under it. A bold sentence that ends in a full stop stays ordinary bold text.
-- On phones each table row becomes a card, with every value under the name of its column, and the four-approaches diagram scrolls sideways at a readable size.
+- The six-column comparison uses paired cards when the table has less than 64rem of space. At viewport widths up to 40rem, every table uses a single column of cards and the four-approaches diagram scrolls sideways.
 - On small screens the sticky header holds the contents, reading progress, language and theme controls.
 
 ## The article sidebar
 
-Every essay page gets a sidebar: your name and avatar, the essay title, the language switch, a contents tree that highlights the section being read, a reading-progress bar with a percentage, a copy-link action and a jump back to the title.
+The sticky article header carries the home link and avatar. The sidebar holds the essay title, language switch, contents tree, reading progress, copy-link action and a jump back to the title.
+
+Article links jump directly to their sections. On wide screens closing Contents redistributes its space equally on both sides of the article. This keeps figures, tables and line breaks the same size and preserves the reading position. To check it, open `/writing/agentic-robotics/#side-by-side` at 1152px and 1440px, then close and reopen Contents. The heading should stay below the header at the same vertical position. Scroll into a paragraph and repeat with the same URL.
 
 - The tree is built from the essay's `##` and `###` headings each time you run `build.py`, so new essays get it with no extra work. Sub-headings fold under their parent and open when the reader reaches them.
 - The arrow at the top hides the sidebar; a small "Contents" button brings it back. The choice is remembered on that device.
@@ -116,7 +120,9 @@ Visit `/garden/` for the real-time scene. A white and gold robotic arm engraves 
 - **Beyond the garden.** Commuters, slow cargo carriers, water skiffs and maintenance craft cross at several depths outside the dome, with closer routes visible through the central arches.
 - **Workbench and landscape.** A crescent marble desk holds a constellation chart, brass drafting tools and a shaded lamp. The distant woodland has branching trunks and porous leaf sprays; the falls split into turbulent streams, foam and drifting mist.
 - **Water and plants.** The pool is a true mirror with slow ripples. Hanging vines and wisteria sway in a shared wind field; petals drift down and float; lily pads and lotus sit on the water. By day there are butterflies and a far flock of birds; at night fireflies, lit lanterns, and white roses and lotus that glow.
-- **Camera.** The view descends from the dome on first entry. Select Garden, Cat or Globe to ease into a new angle. The scene keeps running while daylight changes.
+- **Camera.** The first flight lasts 4.5 seconds and plays once per tab when session storage is available. Selecting Garden, Cat or Globe during the flight skips directly to that view. Later changes ease into the next angle. The scene keeps running while daylight changes.
+
+The camera controls work on still images while the scene loads. The selected view carries over to the live scene. If rendering fails or takes longer than 20 seconds, the controls keep working on stills. The loading message changes after four seconds without a first frame.
 
 Three quality tiers adapt to hardware and rendering speed. With reduced motion, data saver or no WebGL 2, the same controls select stills from the scene. The explicit `?still=9` and `?manual` capture modes still request WebGL. Portrait framing leaves room above and below for the controls.
 

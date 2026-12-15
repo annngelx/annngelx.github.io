@@ -67,13 +67,13 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July", "Augus
 # every interface string, per language
 STR = {
     "en": dict(skip="Skip to the essay", writing="Writing", about="About", site_nav="Site", read="{n}-minute read",
-               rail="Article navigation", language="Language", contents="Contents", share="Share", hide="Hide the sidebar",
-               parts="Show the parts of {t}", progress="Reading progress", hint="Press <kbd>&uarr;</kbd> / <kbd>&darr;</kbd> to scroll",
+               rail="Article navigation", language="Language", contents="Contents", hide="Hide the sidebar",
+               parts="Show the parts of {t}", progress="Reading progress",
                copy="Copy article link", copied="Link copied", copy_fail="Copy it from the address bar", top="Back to title &uarr;",
                thanks="Thanks for reading!", swipe="Swipe sideways to see all four."),
     "zh": dict(skip="跳到正文", writing="文章", about="关于", site_nav="站点", read="约 {n} 分钟读完",
-               rail="文章导航", language="语言", contents="目录", share="分享", hide="收起侧栏",
-               parts="展开“{t}”的小节", progress="阅读进度", hint="按 <kbd>&uarr;</kbd> / <kbd>&darr;</kbd> 滚动阅读",
+               rail="文章导航", language="语言", contents="目录", hide="收起侧栏",
+               parts="展开“{t}”的小节", progress="阅读进度",
                copy="复制文章链接", copied="链接已复制", copy_fail="请从地址栏复制链接", top="回到标题 &uarr;",
                thanks="谢谢你读到这里！", swipe="左右滑动，可看全四种做法。"),
 }
@@ -176,11 +176,22 @@ def profile_links(cls="links", *, compact=False):
         items.append(f'<li>{link}</li>')
     return f'<ul class="{cls}">{"".join(items)}</ul>' if items else ""
 
+def home_nav(label):
+    return f"""<nav aria-label="{label}">
+      <a href="#writing">Writing</a>
+      <a href="#about">About</a>
+      <a href="garden/" class="garden-nav">Garden</a>
+    </nav>"""
+
+def garden_link(prefix=""):
+    return (f'<a class="enter" href="{prefix}garden/" '
+            f'title="Watch a robot draw constellations while a kitten looks on.">{PLANET} Visit the 3D garden</a>')
+
 def footer(lang="en", *, essay=False):
     top = "Back to top" if lang == "en" else "回到顶部"
     return f"""<footer class="foot">
 <span>© 2026 {AUTHOR}</span>
-{profile_links("social", compact=True) if essay else ""}
+{profile_links("social", compact=True) if essay else home_nav("Footer navigation")}
 <a class="back" href="#top">{top} {UP}</a>
 </footer>"""
 
@@ -189,7 +200,7 @@ RAIL_HEAD = """
 <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("rail")==="closed")document.documentElement.classList.add("rail-closed")}catch(e){}</script>"""
 
 def rail(prefix, lang, slug, title, toc, langs, title_lang=None):
-    """Sidebar for essay pages: site name, essay title, language switch, contents tree, reading progress, share."""
+    """Essay title, language switch, contents tree, reading progress and sharing."""
     S = STR[lang]
     esc = lambda t: html_lib.escape(html_lib.unescape(t["name"]))
     def items(tokens):
@@ -208,13 +219,10 @@ def rail(prefix, lang, slug, title, toc, langs, title_lang=None):
         parts = [f'<span aria-current="true">{LANGS[l]["name"]}</span>' if l == lang else lang_link(prefix, l, slug) for l in langs]
         switch = f'\n<p class="rail-lang" aria-label="{S["language"]}">{" / ".join(parts)}</p>'
     return f"""<aside class="rail" id="rail" aria-label="{S['rail']}">
-<a class="rail-brand" href="{prefix}"><span class="rail-avatar">{CAT}</span><span class="rail-name">{AUTHOR}</span></a>
 <p class="rail-title"{f' lang="{title_lang}"' if title_lang else ''}>{title}</p>{switch}
 <div class="rail-head"><p class="rail-label" id="rail-contents">{S['contents']}</p><button class="rail-close" type="button" aria-label="{S['hide']}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 <nav class="rail-tree" aria-labelledby="rail-contents"><ol>{items(toc)}</ol></nav>
 <div class="rail-progress"><span class="rail-meter" role="progressbar" aria-label="{S['progress']}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="fill"></span></span><span class="pct" data-progress>0%</span></div>
-<p class="rail-hint">{S['hint']}</p>
-<p class="rail-label">{S['share']}</p>
 <ul class="rail-actions">
 <li><button type="button" data-copy data-done="{S['copied']}" data-fail="{S['copy_fail']}"><span aria-live="polite">{S['copy']}</span></button></li>
 <li><a href="#top">{S['top']}</a></li>
@@ -231,7 +239,7 @@ RAIL_SCRIPT = """<script>
   const openBtn = document.querySelector(".rail-open"), closeBtn = rail.querySelector(".rail-close"), scrim = document.querySelector(".rail-scrim");
   const background = [...document.body.children].filter((node) => ![rail, openBtn, scrim].includes(node) && node.tagName !== "SCRIPT");
   const originalInert = new Map(background.map((node) => [node, node.inert]));
-  let modalActive = false, previousOverflow;
+  let modalActive = false;
   const isOpen = () => (wide.matches ? !root.classList.contains("rail-closed") : root.classList.contains("rail-shown"));
   const sync = () => {
     const o = isOpen(), modal = o && !wide.matches;
@@ -240,12 +248,6 @@ RAIL_SCRIPT = """<script>
     else { rail.removeAttribute("role"); rail.removeAttribute("aria-modal"); }
     if (modal !== modalActive) {
       background.forEach((node) => { node.inert = modal || originalInert.get(node); });
-      if (modal) {
-        previousOverflow = [root.style.overflow, document.body.style.overflow];
-        root.style.overflow = document.body.style.overflow = "hidden";
-      } else {
-        [root.style.overflow, document.body.style.overflow] = previousOverflow;
-      }
       modalActive = modal;
     }
   };
@@ -289,8 +291,14 @@ RAIL_SCRIPT = """<script>
     if (!wide.matches) setOpen(false, false);
     target.setAttribute("tabindex", "-1"); target.focus({ preventScroll: true });
   }));
-  const more = () => tree.classList.toggle("has-more", tree.scrollTop + tree.clientHeight < tree.scrollHeight - 6);
-  tree.addEventListener("scroll", more, { passive: true });
+  // Reveal just the active link inside Contents, without scrolling the article.
+  const reveal = () => {
+    const a = links[current];
+    if (!a || !a.offsetHeight) return;
+    const item = a.getBoundingClientRect(), box = tree.getBoundingClientRect();
+    if (item.top < box.top + 8) tree.scrollTop += item.top - box.top - 8;
+    else if (item.bottom > box.bottom - 8) tree.scrollTop += item.bottom - box.bottom + 8;
+  };
   let current = -2, queued = false;
   const update = () => {
     queued = false;
@@ -306,13 +314,13 @@ RAIL_SCRIPT = """<script>
     const a = links[idx];
     if (a) {
       const branch = a.closest("li.has-kids"); if (branch) setBranch(branch, true);
-      const top = a.getBoundingClientRect().top - tree.getBoundingClientRect().top + tree.scrollTop, bottom = top + a.offsetHeight;      // keep the current line in view inside the list
-      if (top < tree.scrollTop + 8) tree.scrollTop = top - 8; else if (bottom > tree.scrollTop + tree.clientHeight - 8) tree.scrollTop = bottom - tree.clientHeight + 8;
+      reveal();
     }
-    more();
   };
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
+  new ResizeObserver(reveal).observe(tree);
+  openBtn.addEventListener("click", reveal);
 
   // switching language keeps the reader at the same section (headings share ids across languages)
   document.querySelectorAll("[data-lang-switch]").forEach((a) => a.addEventListener("click", () => {
@@ -486,6 +494,7 @@ def entry(a):
 def build_home(articles):
     articles = sorted((a for a in articles if a["langs"]), key=lambda a: a["date"], reverse=True)
     entries = "\n".join(entry(a) for a in articles)
+    count = "1 essay" if len(articles) == 1 else f"{len(articles)} essays"
     latest = articles[0]
     url = page_path(latest["slug"], latest["langs"][0])
     page = f"""{head(AUTHOR, 'Angel Xu, founder and CEO of Spatial Superintelligence. Essays on robotics, physical AI, and the world at large.', '')}
@@ -495,11 +504,7 @@ def build_home(articles):
   <div class="painting" aria-hidden="true"></div>
   <header class="nav">
     {brand("")}
-    <nav aria-label="Main navigation">
-      <a href="#writing">Writing</a>
-      <a href="#about">About</a>
-      <a href="garden/" class="garden-nav">Garden</a>
-    </nav>
+    {home_nav("Main navigation")}
     <div class="utilities">{profile_links("social", compact=True)}{MOOD}</div>
   </header>
   <div class="greeting">
@@ -507,7 +512,7 @@ def build_home(articles):
     <p class="lead">{LEDE}</p>
     <div class="actions">
       <a class="button" href="{url}">{BOOK} Read the latest essay</a>
-      <a class="enter" href="garden/">{PLANET} Enter the garden</a>
+      {garden_link()}
     </div>
   </div>
   <div class="port" data-poses='{json.dumps([ver("assets/img/friends-"+str(i)+".webp") for i in range(9)])}'>
@@ -526,7 +531,7 @@ def build_home(articles):
 </section>
 <main id="main" tabindex="-1">
   <section id="writing" class="section">
-    <h2>Writing{STARS}</h2>
+    <div class="writing-heading"><h2>Writing{STARS}</h2><span>{count}</span></div>
     {entries}
   </section>
   <section id="about" class="section">
@@ -554,18 +559,21 @@ def build_garden():
     marble = "../" + ver("assets/img/world-marble.webp")
     warm = f"""<script>
 const args = new URLSearchParams(location.search);
-if (args.has("still") || args.has("manual") ||
-    !(navigator.connection?.saveData || matchMedia("(prefers-reduced-motion: reduce)").matches)) {{
+const still = args.has("still"), manual = args.has("manual");
+const simple = navigator.connection?.saveData || matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (still || manual || !simple) {{
   for (const [rel, href] of [["modulepreload", "{module}"], ["preload", "{marble}"]]) {{
     const link = document.createElement("link");
     link.rel = rel;
     link.href = href;
-    if (rel === "preload") link.as = "image";
+    if (rel === "preload") {{ link.as = "image"; link.fetchPriority = "low"; }}
     document.head.appendChild(link);
   }}
 }}
-if (!args.has("still") && !args.has("view") && (!args.has("manual") || args.has("intro")) &&
-   !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.dataset.worldPose = "intro";
+let seen = false;
+try {{ seen = sessionStorage.getItem("world-seen") === "1"; }} catch {{}}
+if (!still && !["cat", "globe"].includes(args.get("view")) &&
+    (manual ? args.has("intro") : !simple && !seen)) document.documentElement.dataset.worldPose = "intro";
 </script>"""
     page = f"""{head('The garden | Angel Xu', 'A little world of marble, water, and starlight. Change the light or watch a robot draw the stars.', '../', path='garden/', early=warm, cover="assets/img/world-night-cat.webp")}
 <body class="garden">
@@ -576,15 +584,18 @@ if (!args.has("still") && !args.has("view") && (!args.has("manual") || args.has(
     <a class="leave" href="../">{BACK} <span>Back to Angel Xu</span></a>
     {MOOD}
   </header>
-  <p class="world-loading" role="status">Opening the garden…</p>
-  <div class="views" role="group" aria-label="Camera view" hidden>
-    <button type="button" data-view="garden" aria-pressed="true">Garden</button>
-    <button type="button" data-view="cat" aria-pressed="false">Cat</button>
-    <button type="button" data-view="globe" aria-pressed="false">Globe</button>
+  <div class="view-panel">
+    <p class="world-loading" role="status">Opening the 3D garden…</p>
+    <div class="views" role="group" aria-label="Camera view" hidden>
+      <button type="button" data-view="garden" aria-pressed="true">Garden<span>Wide view</span></button>
+      <button type="button" data-view="cat" aria-pressed="false">Cat<span>Close-up</span></button>
+      <button type="button" data-view="globe" aria-pressed="false">Globe<span>Star map</span></button>
+    </div>
   </div>
 </main>
 <noscript><style>.world-loading {{display:none}}</style></noscript>
-<script defer src="../{ver('assets/js/garden.js')}"></script>
+<script defer fetchpriority="high" src="../{ver('assets/js/garden.js')}"
+  onerror="document.documentElement.dataset.worldPose='rest'; document.querySelector('.world-loading').textContent='3D unavailable. Showing a still image.'"></script>
 </body>
 </html>
 """
@@ -602,7 +613,7 @@ def build_404():
       <h1><span>404</span> Page not found</h1>
       <div class="actions">
         <a class="button" href="/">{BACK} Back home</a>
-        <a class="enter" href="/garden/">{PLANET} Enter the garden</a>
+        {garden_link("/")}
       </div>
     </div>
     <img src="/{ver('assets/img/files.webp')}" width="1100" height="880" alt="A startled kitten searches through stacks of folders.">

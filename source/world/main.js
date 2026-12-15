@@ -260,7 +260,8 @@ function build(canvas, renderer, opts, emit, api, life) {
     }
     W.gustT *= Math.exp(-dt * 1.5); W.uGust.value = Math.max(0, gust.step(W.gustT + Math.max(0, noise1(t * 0.07, 9) - 0.45) * 0.9, dt));
     W.shake *= Math.exp(-dt * 2.6);
-    if (state === 'intro') { introT += wall; if (introT >= INTRO - 1.4) setState('ready'); } else introT += wall;
+    introT += wall;
+    if (state === 'intro' && introT >= INTRO) setState('ready');
     for (const f of W.updaters) f(t, dt);
     placeCamera(t, dt);
   }
@@ -280,8 +281,10 @@ function build(canvas, renderer, opts, emit, api, life) {
     travel.arc = name === 'cat' || api.view === 'cat' ? 3.6 * smooth(L.CAT.z, L.CAM.z, Math.max(travel.pos.z, end.pos.z)) : 0;
     api.view = name;
     W.catClose = name === 'cat';
+    // Don't animate back from the dome after choosing a still or skipping the flight.
+    const jump = !presented || introT < INTRO;
     if (introT < INTRO) api.skip();
-    travel.elapsed = frozen || api.paused ? travelTime : 0;
+    travel.elapsed = jump || frozen || api.paused ? travelTime : 0;
     if (frozen || api.paused) { placeCamera(t, 0); draw(); }
   };
   // The page calls this when its text moves without the canvas changing size (fonts arriving, for one).
@@ -314,14 +317,14 @@ function build(canvas, renderer, opts, emit, api, life) {
       const observer = new ResizeObserver(() => { if (!life.disposed && resize()) { placeCamera(t, 1 / 60); draw(); } });
       observer.observe(canvas); life.cleanups.push(() => observer.disconnect()); return;
     }
-    setState(INTRO > 0 ? 'intro' : 'ready');
+    setState(introT < INTRO ? 'intro' : 'ready');
     let last = performance.now(), visible = true, running = false, acc = 0, frames = 0, slow = 0, fast = 0;
     const loop = (now) => {
       if (life.disposed || !visible || document.hidden || api.paused) { running = false; return; }
       life.raf = requestAnimationFrame(loop);
       const raw = (now - last) / 1000; last = now;
       const dt = clamp(raw, 0.001, 0.05);
-      resize(); step(dt, Math.min(raw, 0.3));
+      resize(); step(dt, Math.max(0, raw));
       // keep it smooth: trade resolution, then the sharpness of the pool's reflection, for frame rate
       acc += raw; frames++;
       if (acc > 1.5) {
